@@ -376,7 +376,7 @@ fn File::accept(self : File, bytes : Bytes) -> Result[Unit, String] {
     }
   }
   if self.buffer > 0 {
-    self.held.write_bytes(bytes)
+    self.held.write_bytesview(bytes)
     if self.held.length() >= self.buffer {
       return self.flush()
     }
