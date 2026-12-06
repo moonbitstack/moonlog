@@ -227,8 +227,7 @@ Every token but `time` may end with `<N`, `>N` or `^N` to pad to N columns, then
 A `Sink` is one method: `write(entry)`. An entry is the record and the line the
 slot's layout made of it. `Lines`, `Memory` and `Discard` come with the package;
 a sink of your own is a struct and three lines. To let a configuration file name
-it, pass a `Kind` to `Config::parse`: what `kind` it answers to, how to make it
-from the slot, and the keys it reads.
+it, pass a `Kind` to `Config::parse` in [`moonlog-config`](drivers/config).
 
 ```moonbit
 struct Phone {
@@ -239,22 +238,6 @@ impl @serlog.Sink for Phone with fn write(self, entry) {
   println(self.number + ": " + entry.line)
   Ok(())
 }
-```
-
-<!-- nocheck -->
-```moonbit
-let phone = @config.Kind::new(
-  "phone",
-  slot => Phone::{ number: slot.text("phone").unwrap_or("") },
-  keys=["phone"],
-)
-let document =
-  #|sinks:
-  #|  - kind: phone
-  #|    name: alert
-  #|    phone: "+1 555 0100"
-let config = @config.Config::parse(document, kinds=[phone])
-assert_eq(config.slots().length(), 1)
 ```
 
 A `Slot` is where everything else lives:
@@ -338,36 +321,29 @@ already expects:
 ## Out to the world
 
 The root package formats records and hands them to a sink; nothing in it
-touches a console, a disk or a socket. Those parts are subpackages, each one
-usable on its own:
+touches a console, a disk or a socket. Core I/O and process-wide helpers live in
+subpackages, and external sinks live in separate driver modules under `drivers/`:
 
 | Package | What it adds | Targets |
 |:--|:--|:--|
 | `moonlog/stdio` | a console on stdout, stderr, or both — `Console` | native, wasm, wasm-gc, js |
-| `moonlog/file` | a file that rotates itself — `File`, `Rotation`, `Limits` | native for the writing, all to compile |
-| `moonlog/loki` | entries pushed to Loki — `Loki` | native, wasm |
-| `moonlog/mail` | records mailed as one letter — `Mail` | native, wasm |
-| `moonlog/config` | a deployment document read, checked and written back — `Config` | native for the file, all to parse |
-| `moonlog/global` | the process-wide hub, for applications — `start`, `logger` | native |
+| `moonlog/global` | process-wide zero-I/O hub and logger — `hub`, `logger`, `set_level`, `set_sink`, `set_writer` | native, wasm, wasm-gc, js |
 
-Everything the table marks native writes through the native backend — a file, a
-socket, the process-wide hub — so the blocks below that open one are native
-blocks; the console, the layouts, the filters and `Config::parse` compile on all
-four targets.
+### Drivers
 
-<!-- nocheck -->
+| Module | Directory | What it adds | Targets |
+|:--|:--|:--|:--|
+| `moonbitstack/moonlog-file` | [`drivers/file`](drivers/file) | rotating file sink — `File`, `Rotation`, `Limits` | native for writing, all to compile |
+| `moonbitstack/moonlog-loki` | [`drivers/loki`](drivers/loki) | entries pushed to Grafana Loki — `Loki` | native, wasm |
+| `moonbitstack/moonlog-mail` | [`drivers/mail`](drivers/mail) | records mailed over SMTP — `Mail` | native, wasm |
+| `moonbitstack/moonlog-config` | [`drivers/config`](drivers/config) | deployment YAML/JSON/TOML loader and native `global::start` — `Config` | native for loading, all to parse |
+
 ```moonbit
-let console = @stdio.Console::new()
-let _ = hub.add(console.slot())
-
-let file = @file.File::new(
-  path="/var/log/gateway/app.log",
-  mkdir=true,
-  rotation=@file.Rotation::new(size=64_000_000L),
-  limits=@file.Limits::new(keep=7),
-  compress=true,
-)
-let _ = hub.add(file.slot())
+let lines : Array[String] = []
+let _ = @stdio.Console::new()
+@global.set_level(@serlog.info)
+@global.set_writer(fn(line) { lines.push(line) })
+@global.info("serving", fields=[("port", @serlog.Value::of_int(8080))])
 ```
 
 A console decides once whether its lines carry escapes: `FORCE_COLOR`, then
@@ -385,16 +361,6 @@ refused and a request that runs out of time all count as worth another try, so
 the loop comes back with the same batch rather than losing it; a batch a server
 refuses for good — Loki answering 400 for a line outside its window, say — is
 dropped and counted instead, because sending it again would spin for ever.
-
-<!-- nocheck -->
-```moonbit native
-let hub = @serlog.Hub::new(clock=fn() { 1_700_000_000_000_000_000L })
-let loki = @loki.Loki::new(url="http://loki:3100", labels=[("job", "gateway")])
-let _ = hub.add(loki.slot())
-// and in the loop you already run:
-let report = loki.push()
-assert_eq(report.sent, 0)  // nothing was queued, so nothing was sent
-```
 
 A deployment file is where all of that is usually configured. `Config` reads
 YAML, JSON or TOML into one tree, checks every key against what its kind of
@@ -453,20 +419,10 @@ A queue is written either way, too: the table above, or `queue: 8192` with
 A `colour` may be the words `auto`, `always` or `never` as well as a flag, and a
 sink may carry steps of its own in `process`, which run before its layout.
 
-<!-- nocheck -->
-```moonbit native
-let deployment = @config.Config::load(path="/etc/gateway.yaml")
-@global.start(config=deployment)
-@global.logger("gateway").info("serving", fields=[("port", @serlog.Value::of_int(8080))])
-@global.flush()
-```
-
-`moonlog/global` is the one place a process-wide hub lives, and only an
-application imports it: a library still takes a `Logger` and writes through it.
-With no document it sets up a console at the profile's own stream and level,
-reading `SERLOG_COMPAT`, `SERLOG_FILTER` and `SERLOG_FORMAT` — so a program
-that configures nothing still logs, and a program that configures everything
-says so in one file.
+`moonlog/global` provides the process-wide hub on all four targets, and
+[`moonlog-config`](drivers/config) adds `Config::load` and native `@global.start`
+when loading deployment files. With no document, `moonlog/global` logs through a
+clean zero-I/O hub whose sink or writer you set directly.
 
 ## Examples
 
