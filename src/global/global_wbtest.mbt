@@ -66,7 +66,7 @@ test "a document decides which slots there are" {
 ///|
 test "the filter in the document decides what gets through" {
   start(config=quiet_document())
-  let log = logger("gateway")
+  let log = logger(target="gateway")
   assert_true(log.enabled(@moonlog.debug))
   assert_false(log.enabled(@moonlog.trace))
   shutdown()
@@ -75,7 +75,7 @@ test "the filter in the document decides what gets through" {
 ///|
 test "a filter handed in overrides the document" {
   start(config=quiet_document(), filter="warn")
-  let log = logger("gateway")
+  let log = logger(target="gateway")
   assert_false(log.enabled(@moonlog.info))
   assert_true(log.enabled(@moonlog.error))
   shutdown()
@@ -107,7 +107,7 @@ test "a filter that will not parse is refused where it came from" {
 ///|
 test "the level can be changed while the process runs" {
   start(config=quiet_document())
-  let log = logger("gateway")
+  let log = logger(target="gateway")
   assert_true(log.enabled(@moonlog.debug))
   set_level(@moonlog.error)
   assert_false(log.enabled(@moonlog.warn))
@@ -118,7 +118,7 @@ test "the level can be changed while the process runs" {
 ///|
 test "a logger asked for before anything else starts a console" {
   shutdown()
-  let log = logger("early")
+  let log = logger(target="early")
   assert_eq(hub().status().length(), 1)
   assert_true(log.target() == "early")
   shutdown()
@@ -160,7 +160,7 @@ test "a file slot writes where the document says, and flush leaves it there" {
     #|    path: PATH
   let config = @config.Config::parse(document.replace_all(old="PATH", new=path))
   start(config~)
-  logger("gateway").info("written through the process hub")
+  logger(target="gateway").info("written through the process hub")
   flush()
   assert_eq(hub().status()[0].health, @moonlog.Health::Up)
   shutdown()

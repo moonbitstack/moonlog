@@ -28,11 +28,11 @@ GROUPS = [
 ]
 PACKAGES = [
     ("stdio", "moonlog/stdio", "A console on standard output, standard error, or both", SRC / "stdio"),
-    ("file", "moonlog-file", "A file that rotates itself", ROOT / "drivers" / "file" / "src"),
-    ("loki", "moonlog-loki", "Entries pushed to Loki", ROOT / "drivers" / "loki" / "src"),
-    ("mail", "moonlog-mail", "Records mailed as one letter", ROOT / "drivers" / "mail" / "src"),
-    ("config", "moonlog-config", "A document read, checked and written back", ROOT / "drivers" / "config" / "src"),
-    ("global", "moonlog-config/global", "The process-wide hub", ROOT / "drivers" / "config" / "src" / "global"),
+    ("file", "moonlog/file", "A file that rotates itself", SRC / "file"),
+    ("loki", "moonlog/loki", "Entries pushed to Loki", SRC / "loki"),
+    ("mail", "moonlog/mail", "Records mailed as one letter", SRC / "mail"),
+    ("config", "moonlog/config", "A document read, checked and written back", SRC / "config"),
+    ("global", "moonlog/global", "The process-wide hub", SRC / "global"),
 ]
 DECL = re.compile(
     r"^pub(?:\((?:all|open)\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"

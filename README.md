@@ -227,7 +227,7 @@ Every token but `time` may end with `<N`, `>N` or `^N` to pad to N columns, then
 A `Sink` is one method: `write(entry)`. An entry is the record and the line the
 slot's layout made of it. `Lines`, `Memory` and `Discard` come with the package;
 a sink of your own is a struct and three lines. To let a configuration file name
-it, pass a `Kind` to `Config::parse` in [`moonlog-config`](drivers/config).
+it, pass a `Kind` to `Config::parse` in `moonlog/config`.
 
 ```moonbit
 struct Phone {
@@ -321,22 +321,17 @@ already expects:
 ## Out to the world
 
 The root package formats records and hands them to a sink; nothing in it
-touches a console, a disk or a socket. Core I/O and process-wide helpers live in
-subpackages, and external sinks live in separate driver modules under `drivers/`:
+touches a console, a disk or a socket. Those parts are subpackages, each one
+usable on its own (and unused subpackages are not compiled):
 
 | Package | What it adds | Targets |
 |:--|:--|:--|
 | `moonlog/stdio` | a console on stdout, stderr, or both — `Console` | native, wasm, wasm-gc, js |
-| `moonlog/global` | process-wide zero-I/O hub and logger — `hub`, `logger`, `set_level`, `set_sink`, `set_writer` | native, wasm, wasm-gc, js |
-
-### Drivers
-
-| Module | Directory | What it adds | Targets |
-|:--|:--|:--|:--|
-| `moonbitstack/moonlog-file` | [`drivers/file`](drivers/file) | rotating file sink — `File`, `Rotation`, `Limits` | native for writing, all to compile |
-| `moonbitstack/moonlog-loki` | [`drivers/loki`](drivers/loki) | entries pushed to Grafana Loki — `Loki` | native, wasm |
-| `moonbitstack/moonlog-mail` | [`drivers/mail`](drivers/mail) | records mailed over SMTP — `Mail` | native, wasm |
-| `moonbitstack/moonlog-config` | [`drivers/config`](drivers/config) | deployment YAML/JSON/TOML loader and native `global::start` — `Config` | native for loading, all to parse |
+| `moonlog/file` | rotating file sink — `File`, `Rotation`, `Limits` | native for writing, all to compile |
+| `moonlog/loki` | entries pushed to Grafana Loki — `Loki` | native, wasm |
+| `moonlog/mail` | records mailed over SMTP — `Mail` | native, wasm |
+| `moonlog/config` | deployment YAML/JSON/TOML loader — `Config` | native for loading, all to parse |
+| `moonlog/global` | process-wide hub and logger (`hub`, `logger`, `set_level`, `set_sink`, `set_writer`, native `start`) | native, wasm, wasm-gc, js |
 
 ```moonbit
 let lines : Array[String] = []
@@ -419,10 +414,10 @@ A queue is written either way, too: the table above, or `queue: 8192` with
 A `colour` may be the words `auto`, `always` or `never` as well as a flag, and a
 sink may carry steps of its own in `process`, which run before its layout.
 
-`moonlog/global` provides the process-wide hub on all four targets, and
-[`moonlog-config`](drivers/config) adds `Config::load` and native `@global.start`
-when loading deployment files. With no document, `moonlog/global` logs through a
-clean zero-I/O hub whose sink or writer you set directly.
+`moonlog/global` provides the process-wide hub on all four targets, and adds
+native `@global.start` when loading deployment files via `moonlog/config`. With
+no document, `moonlog/global` logs through a clean zero-I/O hub whose sink or
+writer you set directly.
 
 ## Examples
 

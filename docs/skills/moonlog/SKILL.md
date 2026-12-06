@@ -21,8 +21,8 @@ import {
 
 `@log` is an import alias, not a second package: `@moonlog` and `@serlog` name
 the same items, and the examples in the repository use all three. The root
-package only formats; `moonlog/stdio`, `moonlog-file`, `moonlog-loki`,
-`moonlog-mail`, `moonlog-config` and `moonlog/global` are where a line reaches a
+package only formats; `moonlog/stdio`, `moonlog/file`, `moonlog/loki`,
+`moonlog/mail`, `moonlog/config` and `moonlog/global` are where a line reaches a
 console, a disk or a socket.
 
 ## Write lines
@@ -77,7 +77,6 @@ The console and the file are sinks with slots of their own. A file opens on its
 first line, so a path it cannot open becomes a failing slot instead of a panic at
 startup.
 
-<!-- nocheck -->
 ```moonbit native
 let document =
   #|sinks:
@@ -86,7 +85,7 @@ let document =
 let config = @config.Config::parse(document)
 assert_eq(config.slots().length(), 2)
 @global.start(config=config)
-@global.logger("gateway").info("serving", fields=[("port", @log.Value::of_int(8080))])
+@global.logger(target="gateway").info("serving", fields=[("port", @log.Value::of_int(8080))])
 @global.flush()
 ```
 

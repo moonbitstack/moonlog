@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <span class="glyph">≡</span>
           <span>moonlog</span>
-          <span class="ver">0.4.0</span>
+          <span class="ver">0.5.0</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -70,11 +70,11 @@
         <a href="#profiles">Profiles</a>
         <div class="group">Subpackages & Drivers</div>
         <a href="#stdio">moonlog/stdio</a>
-        <a href="#file">moonlog-file</a>
-        <a href="#loki">moonlog-loki</a>
-        <a href="#mail">moonlog-mail</a>
-        <a href="#config">moonlog-config</a>
-        <a href="#global">moonlog-config/global</a>
+        <a href="#file">moonlog/file</a>
+        <a href="#loki">moonlog/loki</a>
+        <a href="#mail">moonlog/mail</a>
+        <a href="#config">moonlog/config</a>
+        <a href="#global">moonlog/global</a>
       </aside>
 
       <main class="doc">
@@ -1304,7 +1304,7 @@
           <p class="what">Whether a slot writing to <code>stream</code> should carry escapes.  <code>Auto</code> asks for both streams, so a run whose log is piped into a file gets plain lines even though its failures still reach the terminal.</p>
         </div>
 
-        <h2 id="file" data-api-group>moonlog-file</h2>
+        <h2 id="file" data-api-group>moonlog/file</h2>
         <p class="note">A file that rotates itself.</p>
 
         <div class="entry" data-api-entry="File File a sink that appends each entry to a file  rotating it when it grows too large or too old   the file is opened on the first write  so a sink that cannot open its file is a failing slot rather than a failure at startup  the health machine puts the sink down  the alarm says why  and a probe retries   reopen  picks up a file that an outside tool moved away   segments are named   file   20261101t090000    or   gz  too when  compress  is on  and are pruned by  limits  after every cut  names are utc  so a directory listing reads as a history  implements  sink  ">
@@ -1388,7 +1388,7 @@
           <p class="what">The same rotation, with a size limit.</p>
         </div>
 
-        <h2 id="loki" data-api-group>moonlog-loki</h2>
+        <h2 id="loki" data-api-group>moonlog/loki</h2>
         <p class="note">Entries pushed to Loki.</p>
 
         <div class="entry" data-api-entry="Limits Limits how much a loki sink holds while it waits for its next push  and how much goes in one request    capacity  is a ceiling on entries waiting to be sent  when the queue is full the oldest goes  because a shipper that stops the program it logs for is worse than one that loses the start of an outage   timeout  is in seconds and applies to one request ">
@@ -1480,7 +1480,7 @@
           <p class="what">How a status is read: 2xx landed, 400 and 404 will never land, everything else — 408, 429, 5xx — is worth another try.</p>
         </div>
 
-        <h2 id="mail" data-api-group>moonlog-mail</h2>
+        <h2 id="mail" data-api-group>moonlog/mail</h2>
         <p class="note">Records mailed as one letter.</p>
 
         <div class="entry" data-api-entry="Mail Mail a sink that mails the records a deployment cannot afford to lose   it is the mail handler a service already knows  a level of its own  a window in which a burst becomes one mail  and a ceiling on how many records one mail carries   write  only queues   a log call never waits for smtp   and  send  does the talking  from the application s own async loop  when the server is down the mail stays queued  and the slot s retries  health machine and alarm take over from there  implements  sink  ">
@@ -1568,7 +1568,7 @@
           <p class="what">How long a batch of records is gathered before it is mailed.</p>
         </div>
 
-        <h2 id="config" data-api-group>moonlog-config</h2>
+        <h2 id="config" data-api-group>moonlog/config</h2>
         <p class="note">A document read, checked and written back.</p>
 
         <div class="entry" data-api-entry="Alarm Alarm an alarm as a document writes it  which sinks to try  in which tiers  how often to remind  and what to do when every tier is spent ">
@@ -1784,9 +1784,53 @@
           <p class="what">One second, the reminder an alarm gets when the document does not say.</p>
         </div>
 
-        <h2 id="global" data-api-group>moonlog-config/global</h2>
+        <h2 id="global" data-api-group>moonlog/global</h2>
         <p class="note">The process-wide hub.</p>
 
+        <div class="entry" data-api-entry="debug debug logs a debug record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">debug</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs a debug record to the process-wide default logger.</p>
+        </div>
+        <div class="entry" data-api-entry="error error logs an error record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">error</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs an error record to the process-wide default logger.</p>
+        </div>
+        <div class="entry" data-api-entry="fatal fatal logs a fatal record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">fatal</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs a fatal record to the process-wide default logger.</p>
+        </div>
+        <div class="entry" data-api-entry="hub hub the process wide default hub ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">hub</span><span class="rest">() -&gt; @moonlog.Hub</span></div>
+          <p class="what">The process-wide default hub.</p>
+        </div>
+        <div class="entry" data-api-entry="info info logs an info record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">info</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs an info record to the process-wide default logger.</p>
+        </div>
+        <div class="entry" data-api-entry="logger logger a logger bound to the process wide default hub under  target  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">logger</span><span class="rest">(target? : String) -&gt; @moonlog.Logger</span></div>
+          <p class="what">A logger bound to the process-wide default hub under <code>target</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="set_level set_level sets the minimum level on the process wide hub ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">set_level</span><span class="rest">(@moonlog.Level) -&gt; Unit</span></div>
+          <p class="what">Sets the minimum level on the process-wide hub.</p>
+        </div>
+        <div class="entry" data-api-entry="set_sink set_sink replaces the default sink on the process wide hub ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">set_sink</span><span class="rest">(&amp;@moonlog.Sink, layout? : &amp;@moonlog.Layout) -&gt; Unit</span></div>
+          <p class="what">Replaces the default sink on the process-wide hub.</p>
+        </div>
+        <div class="entry" data-api-entry="set_writer set_writer replaces the default sink with a line callback ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">set_writer</span><span class="rest">((String) -&gt; Unit) -&gt; Unit</span></div>
+          <p class="what">Replaces the default sink with a line callback.</p>
+        </div>
+        <div class="entry" data-api-entry="trace trace logs a trace record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">trace</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs a trace record to the process-wide default logger.</p>
+        </div>
+        <div class="entry" data-api-entry="warn warn logs a warn record to the process wide default logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">warn</span><span class="rest">(String, fields? : Array[(String, @moonlog.Value)]) -&gt; Unit</span></div>
+          <p class="what">Logs a warn record to the process-wide default logger.</p>
+        </div>
 
         <div class="next" style="margin-top: 34px">
           <a href="docs.html">
@@ -1805,7 +1849,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.4.0 · Apache-2.0</span>
+        <span>moonlog 0.5.0 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

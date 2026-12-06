@@ -1,7 +1,7 @@
 import {
   "moonbitstack/moonlog",
-  "moonbitstack/moonlog-config/global",
-  "moonbitstack/moonlog-config" @config,
+  "moonbitstack/moonlog/global",
+  "moonbitstack/moonlog/config",
 }
 
 // The imports belong to the one file, which only a native build compiles, so

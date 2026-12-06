@@ -16,7 +16,7 @@ fn main raise {
     #|    stream: stdout
     #|    layout: "{time:%H:%M:%S} {level:<5} {target}: {msg}{fields}"
   @global.start(config=@config.Config::parse(document))
-  let log = @global.logger("gateway")
+  let log = @global.logger(target="gateway")
   log.debug(
     "a debug line, because the filter gives this target its own level",
     fields=[("build", @moonlog.Value::of_str("9f2c1ab"))],

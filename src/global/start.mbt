@@ -269,6 +269,7 @@ pub fn start(
       add(hub, slot)
     }
   }
+  process_hub.val = hub
   state.val = Some({ hub, files, lokis, mails, })
 }
 
@@ -310,35 +311,16 @@ fn ensure() -> @moonlog.Hub {
       }
       match state.val {
         Some(state) => state.hub
-        None => @moonlog.Hub::new(clock=now)
+        None => process_hub.val
       }
     }
   }
 }
 
 ///|
-/// The process hub, for an application that wants to add a slot of its own.
-pub fn hub() -> @moonlog.Hub {
-  ensure()
-}
-
-///|
-/// A logger writing to the process hub. The first call sets the hub up if
-/// nothing has.
-pub fn logger(target : String) -> @moonlog.Logger {
-  ensure().logger(target)
-}
-
-///|
 /// Replaces the filter in force, for a `SIGUSR1` handler or a reload.
 pub fn set_filter(spec : String) -> Unit raise @moonlog.Refused {
   ensure().set_filter(@moonlog.Filter::parse(spec))
-}
-
-///|
-/// Lets `level` and above through, for every target.
-pub fn set_level(level : @moonlog.Level) -> Unit {
-  ensure().set_level(level)
 }
 
 ///|
@@ -395,6 +377,7 @@ pub fn shutdown() -> Unit {
     None => ()
   }
   state.val = None
+  process_hub.val = make_default_hub()
 }
 
 ///|

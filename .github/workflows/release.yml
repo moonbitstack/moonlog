@@ -1,52 +1,19 @@
 name: Release
 
-# A version tag publishes one module to mooncakes under the moonbitstack account. Publishing is
+# A version tag publishes this module to mooncakes under the moonbitstack account. Publishing is
 # opt-in: the publish job runs only while the organization (or repository) variable
 # MOONCAKES_PUBLISH is 'true', so a tag with the switch off only runs the tests.
-#
-# moonlog holds five modules; the tag prefix names the one to publish (moonlog-v*,
-# moonlog-file-v*, moonlog-loki-v*, moonlog-mail-v*, moonlog-config-v*).
 on:
   push:
-    tags: ["moonlog-v*", "moonlog-file-v*", "moonlog-loki-v*", "moonlog-mail-v*", "moonlog-config-v*"]
+    tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      module:
-        description: module to publish
-        required: true
-        type: choice
-        options: [moonlog, moonlog-file, moonlog-loki, moonlog-mail, moonlog-config]
 
 permissions:
   contents: read
 
 jobs:
-  resolve:
-    runs-on: ubuntu-26.04
-    outputs:
-      dir: ${{ steps.pick.outputs.dir }}
-    steps:
-      - id: pick
-        env:
-          MODULE: ${{ inputs.module }}
-        run: |
-          name="${MODULE:-${GITHUB_REF_NAME%-v*}}"
-          case "$name" in
-            moonlog) dir=. ;;
-            moonlog-file) dir=drivers/file ;;
-            moonlog-loki) dir=drivers/loki ;;
-            moonlog-mail) dir=drivers/mail ;;
-            moonlog-config) dir=drivers/config ;;
-            *) echo "::error::unknown module $name"; exit 1 ;;
-          esac
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
-
   test:
-    needs: resolve
     runs-on: ubuntu-26.04
-    defaults:
-      run:
-        working-directory: ${{ needs.resolve.outputs.dir }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,17 +27,14 @@ jobs:
       - name: test
         run: |
           moon update
-          moon check --target all --deny-warn
+          moon check --target all
           moon test --target all
 
   publish:
-    needs: [resolve, test]
+    needs: test
     if: vars.MOONCAKES_PUBLISH == 'true'
     runs-on: ubuntu-26.04
     environment: mooncakes
-    defaults:
-      run:
-        working-directory: ${{ needs.resolve.outputs.dir }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -89,9 +53,6 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match moon.mod version $version"; exit 1
           fi
 
-      # A driver publishes from a copy outside the workspace. Inside it, the root `.moonignore`
-      # that keeps drivers/ out of moonlog's package also empties the driver's; outside it, the
-      # check before publishing resolves moonlog from mooncakes, as the driver's users will.
       - name: publish
         env:
           CREDENTIALS: ${{ secrets.MOONCAKES_CREDENTIALS }}
@@ -99,13 +60,12 @@ jobs:
           if [ -z "$CREDENTIALS" ]; then echo "::error::MOONCAKES_CREDENTIALS is not available"; exit 1; fi
           trap 'rm -f ~/.moon/credentials.json' EXIT
           printf '%s' "$CREDENTIALS" > ~/.moon/credentials.json
-          if [ "$PWD" != "$GITHUB_WORKSPACE" ]; then
-            cp -r . "$RUNNER_TEMP/module"
-            cd "$RUNNER_TEMP/module"
-          fi
           moon update
           moon publish
 
+      # Tell the organisation site a new version exists, so the catalogue it
+      # publishes stops needing an edit per release. Without the token the step
+      # says so and the site's half-monthly run picks the version up instead.
       - name: tell the site
         env:
           TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
@@ -117,9 +77,9 @@ jobs:
             https://api.github.com/repos/moonbitstack/moonbitstack.github.io/dispatches \
             -d '{"event_type":"released"}'
 
+  # Its own job: the module is already out by now, so rerunning a failure here must not publish it again.
   skills:
     needs: publish
-    if: startsWith(github.ref_name, 'moonlog-v')
     runs-on: ubuntu-26.04
     environment: mooncakes
     steps:

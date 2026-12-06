@@ -1,7 +1,7 @@
 import {
   "moonbitstack/moonlog",
-  "moonbitstack/moonlog-loki" @loki,
-  "moonbitstack/moonlog-mail" @mail,
+  "moonbitstack/moonlog/loki",
+  "moonbitstack/moonlog/mail",
   "moonbitlang/core/encoding/utf8",
 }
 
