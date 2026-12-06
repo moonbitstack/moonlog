@@ -54,6 +54,7 @@ jobs:
       # is the one a deployment uses. Output stays in the log: it is the only
       # thing worth reading when one of them breaks.
       - name: the examples run
+        shell: bash
         run: |
           moon run src/examples/01-tour
           moon run src/examples/02-formats
