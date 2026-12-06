@@ -21,8 +21,8 @@ import {
 
 `@log` is an import alias, not a second package: `@moonlog` and `@serlog` name
 the same items, and the examples in the repository use all three. The root
-package only formats; `moonlog/stdio`, `moonlog/file`, `moonlog/loki`,
-`moonlog/mail`, `moonlog/config` and `moonlog/global` are where a line reaches a
+package only formats; `moonlog/stdio`, `moonlog-file`, `moonlog-loki`,
+`moonlog-mail`, `moonlog-config` and `moonlog/global` are where a line reaches a
 console, a disk or a socket.
 
 ## Write lines
