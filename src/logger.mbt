@@ -20,9 +20,34 @@ pub fn Logger::new(hub : Hub, target : String) -> Logger {
 }
 
 ///|
+/// The hub this logger writes to.
+pub fn Logger::hub(self : Logger) -> Hub {
+  self.hub
+}
+
+///|
 /// The target it writes under.
 pub fn Logger::target(self : Logger) -> String {
   self.target
+}
+
+///|
+/// The same logger with `fields` bound, updating any existing key.
+pub fn Logger::with_fields(
+  self : Logger,
+  fields : Array[(String, Value)],
+) -> Logger {
+  let mut out = self
+  for pair in fields {
+    out = out.bound(pair.0, pair.1)
+  }
+  out
+}
+
+///|
+/// The same logger with `duration` bound in milliseconds.
+pub fn Logger::with_duration(self : Logger, ms : Int64) -> Logger {
+  self.bound("duration", Value::of_long(ms))
 }
 
 ///|

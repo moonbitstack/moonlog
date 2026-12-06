@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog-mail"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ description = "SMTP mail sink for moonbitstack/moonlog."
 source = "src"
 
 import {
-  "moonbitstack/moonlog@0.3.0",
+  "moonbitstack/moonlog@0.4.0",
   "moonbitstack/moondate@0.2.2",
   "moonbitstack/moonfetch@0.2.2",
   "moonbitstack/moonmail@0.2.2",

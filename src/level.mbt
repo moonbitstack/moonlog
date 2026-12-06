@@ -89,7 +89,7 @@ pub fn Level::parse(name : StringView) -> Level raise Refused {
     "info" => info
     "warn" | "warning" => warn
     "error" | "err" => error
-    "fatal" | "critical" => fatal
+    "fatal" | "critical" | "severe" => fatal
     _ =>
       match number(s) {
         Some(n) if n >= 0 && n <= 255 =>
@@ -225,3 +225,18 @@ pub impl Show for Level with fn output(self, logger) {
 
 ///|
 pub extend Level with Show::{output, to_string}
+
+///|
+/// Decodes a `Level` from a JSON string using `Level::parse`.
+pub impl @json.FromJson for Level with fn from_json(json, path) {
+  guard json is String(s) else {
+    raise @json.JsonDecodeError((path, "log level must be a JSON string"))
+  }
+  Level::parse(s) catch {
+    Refused(want~, ..) =>
+      raise @json.JsonDecodeError((path, "expected " + want))
+  }
+}
+
+///|
+pub extend Level with @json.FromJson::{from_json}

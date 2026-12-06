@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonlog/global"
+
+import {
+  "moonbitstack/moonlog",
+}
+
+// Values
+pub fn debug(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+pub fn error(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+pub fn fatal(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+pub fn hub() -> @moonlog.Hub
+
+pub fn info(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+pub fn logger(target? : String) -> @moonlog.Logger
+
+pub fn set_level(@moonlog.Level) -> Unit
+
+pub fn set_sink(&@moonlog.Sink, layout? : &@moonlog.Layout) -> Unit
+
+pub fn set_writer((String) -> Unit) -> Unit
+
+pub fn trace(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+pub fn warn(String, fields? : Array[(String, @moonlog.Value)]) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

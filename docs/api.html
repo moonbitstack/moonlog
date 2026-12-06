@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <span class="glyph">≡</span>
           <span>moonlog</span>
-          <span class="ver">0.3.0</span>
+          <span class="ver">0.4.0</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -114,9 +114,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Colour::parse</span><span class="rest">(StringView) -&gt; Self raise Refused</span></div>
           <p class="what">A colour by name, <code>gray</code> included, which is how American spelling arrives.</p>
         </div>
-        <div class="entry" data-api-entry="Level Level how severe a record is   a level is a value rather than an enumeration so an application can define its own    level    name   notice   value  35  colour  blue      and have it work in filters  calls and layouts alike  only  value  counts when levels are compared   name  is what filters and labels read  implements  compare    eq    show  ">
+        <div class="entry" data-api-entry="Level Level how severe a record is   a level is a value rather than an enumeration so an application can define its own    level    name   notice   value  35  colour  blue      and have it work in filters  calls and layouts alike  only  value  counts when levels are compared   name  is what filters and labels read  implements  compare    eq    show    fromjson  ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Level</span><span class="rest">name : String, value : Int32, colour : Colour</span></div>
-          <p class="what">How severe a record is.  A level is a value rather than an enumeration so an application can define its own — <code>Level::{ name: "notice", value: 35, colour: Blue }</code> — and have it work in filters, calls and layouts alike. Only <code>value</code> counts when levels are compared; <code>name</code> is what filters and labels read. Implements <code>Compare</code>, <code>Eq</code>, <code>Show</code>.</p>
+          <p class="what">How severe a record is.  A level is a value rather than an enumeration so an application can define its own — <code>Level::{ name: "notice", value: 35, colour: Blue }</code> — and have it work in filters, calls and layouts alike. Only <code>value</code> counts when levels are compared; <code>name</code> is what filters and labels read. Implements <code>Compare</code>, <code>Eq</code>, <code>Show</code>, <code>FromJson</code>.</p>
         </div>
         <div class="entry" data-api-entry="Level::at_least at_least whether this level passes a minimum ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Level::at_least</span><span class="rest">(Self, Self) -&gt; Bool</span></div>
@@ -125,6 +125,10 @@
         <div class="entry" data-api-entry="Level::colour colour its colour in a terminal ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Level::colour</span><span class="rest">(Self) -&gt; Colour</span></div>
           <p class="what">Its colour in a terminal.</p>
+        </div>
+        <div class="entry" data-api-entry="Level::from_json from_json decodes a  level  from a json string using  level  parse  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Level::from_json</span><span class="rest">(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</span></div>
+          <p class="what">Decodes a <code>Level</code> from a JSON string using <code>Level::parse</code>.</p>
         </div>
         <div class="entry" data-api-entry="Level::label label how a profile s logger writes this level   a pattern preset uses its own logger s vocabulary  every other layout uses the profile in force  python s  warning  and  critical   and  slog  s numeric names for the two levels it has no word for  are the only differences   which is the point of a profile ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Level::label</span><span class="rest">(Self, Profile) -&gt; String</span></div>
@@ -1105,6 +1109,10 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::fatal</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
           <p class="what">Writes at <code>fatal</code>. It does not abort: what to do after the last line is the caller's to decide, and a library that ends the process takes that decision away.</p>
         </div>
+        <div class="entry" data-api-entry="Logger::hub hub the hub this logger writes to ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::hub</span><span class="rest">(Self) -&gt; Hub</span></div>
+          <p class="what">The hub this logger writes to.</p>
+        </div>
         <div class="entry" data-api-entry="Logger::info info writes at  info  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::info</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
           <p class="what">Writes at <code>info</code>.</p>
@@ -1132,6 +1140,14 @@
         <div class="entry" data-api-entry="Logger::warn warn writes at  warn  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::warn</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
           <p class="what">Writes at <code>warn</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Logger::with_duration with_duration the same logger with  duration  bound in milliseconds ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::with_duration</span><span class="rest">(Self, Int64) -&gt; Self</span></div>
+          <p class="what">The same logger with <code>duration</code> bound in milliseconds.</p>
+        </div>
+        <div class="entry" data-api-entry="Logger::with_fields with_fields the same logger with  fields  bound  updating any existing key ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::with_fields</span><span class="rest">(Self, Array[(String, Value)]) -&gt; Self</span></div>
+          <p class="what">The same logger with <code>fields</code> bound, updating any existing key.</p>
         </div>
         <div class="entry" data-api-entry="Scene Scene how a record is shown  whose vocabulary the level is written in  whether a terminal takes colour  and who is writing ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Scene</span><span class="rest">profile : Profile, colour : Bool, identity : Identity</span></div>
@@ -1789,7 +1805,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.3.0 · Apache-2.0</span>
+        <span>moonlog 0.4.0 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

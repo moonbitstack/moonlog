@@ -4,6 +4,7 @@ package "moonbitstack/moonlog"
 import {
   "moonbitlang/core/builtin",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
 
@@ -315,6 +316,7 @@ pub fn Level::at_least(Self, Self) -> Bool
 pub fn Level::colour(Self) -> Colour
 pub fn Level::compare(Self, Self) -> Int32
 pub fn Level::equal(Self, Self) -> Bool
+pub fn Level::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Level::label(Self, Profile) -> String
 pub fn Level::logstash(Self) -> Int32
 pub fn Level::name(Self) -> String
@@ -333,6 +335,7 @@ pub fn Level::value(Self) -> Int32
 pub impl Compare for Level
 pub impl Eq for Level
 pub impl Show for Level
+pub impl @json.FromJson for Level
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Levels {
@@ -378,6 +381,7 @@ pub fn Logger::debug(Self, String, fields? : Array[(String, Value)]) -> Unit
 pub fn Logger::enabled(Self, Level) -> Bool
 pub fn Logger::error(Self, String, fields? : Array[(String, Value)]) -> Unit
 pub fn Logger::fatal(Self, String, fields? : Array[(String, Value)]) -> Unit
+pub fn Logger::hub(Self) -> Hub
 pub fn Logger::info(Self, String, fields? : Array[(String, Value)]) -> Unit
 pub fn Logger::log(Self, Level, String, fields? : Array[(String, Value)]) -> Unit
 pub fn Logger::new(Hub, String) -> Self
@@ -385,6 +389,8 @@ pub fn Logger::target(Self) -> String
 pub fn Logger::trace(Self, String, fields? : Array[(String, Value)]) -> Unit
 pub fn Logger::under(Self, String) -> Self
 pub fn Logger::warn(Self, String, fields? : Array[(String, Value)]) -> Unit
+pub fn Logger::with_duration(Self, Int64) -> Self
+pub fn Logger::with_fields(Self, Array[(String, Value)]) -> Self
 
 pub struct Memory {
   size : Int32

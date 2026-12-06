@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog-config"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -15,10 +15,10 @@ description = "Configuration loader and global hub for moonbitstack/moonlog."
 source = "src"
 
 import {
-  "moonbitstack/moonlog@0.3.0",
-  "moonbitstack/moonlog-file@0.1.0",
-  "moonbitstack/moonlog-loki@0.1.0",
-  "moonbitstack/moonlog-mail@0.1.0",
+  "moonbitstack/moonlog@0.4.0",
+  "moonbitstack/moonlog-file@0.1.1",
+  "moonbitstack/moonlog-loki@0.1.1",
+  "moonbitstack/moonlog-mail@0.1.1",
   "moonbitstack/moonjson@0.5.2",
   "moonbitstack/moonschema@0.3.2",
   "moonbitstack/moontoml@0.2.2",

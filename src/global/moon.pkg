@@ -1,0 +1,7 @@
+import {
+  "moonbitstack/moonlog",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog-file"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ description = "Rotating file sink for moonbitstack/moonlog."
 source = "src"
 
 import {
-  "moonbitstack/moonlog@0.3.0",
+  "moonbitstack/moonlog@0.4.0",
   "moonbitstack/moonzip@0.5.0",
 }

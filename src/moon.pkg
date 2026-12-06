@@ -1,4 +1,5 @@
 import {
   "moonbitstack/moondate",
+  "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
