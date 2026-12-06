@@ -241,6 +241,7 @@ impl @serlog.Sink for Phone with fn write(self, entry) {
 }
 ```
 
+<!-- nocheck -->
 ```moonbit
 let phone = @config.Kind::new(
   "phone",
@@ -354,6 +355,7 @@ socket, the process-wide hub — so the blocks below that open one are native
 blocks; the console, the layouts, the filters and `Config::parse` compile on all
 four targets.
 
+<!-- nocheck -->
 ```moonbit
 let console = @stdio.Console::new()
 let _ = hub.add(console.slot())
@@ -384,6 +386,7 @@ the loop comes back with the same batch rather than losing it; a batch a server
 refuses for good — Loki answering 400 for a line outside its window, say — is
 dropped and counted instead, because sending it again would spin for ever.
 
+<!-- nocheck -->
 ```moonbit native
 let hub = @serlog.Hub::new(clock=fn() { 1_700_000_000_000_000_000L })
 let loki = @loki.Loki::new(url="http://loki:3100", labels=[("job", "gateway")])
@@ -450,6 +453,7 @@ A queue is written either way, too: the table above, or `queue: 8192` with
 A `colour` may be the words `auto`, `always` or `never` as well as a flag, and a
 sink may carry steps of its own in `process`, which run before its layout.
 
+<!-- nocheck -->
 ```moonbit native
 let deployment = @config.Config::load(path="/etc/gateway.yaml")
 @global.start(config=deployment)

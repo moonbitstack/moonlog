@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitstack/moonlog/loki"
+package "moonbitstack/moonlog-loki"
 
 import {
   "moonbitlang/core/debug",

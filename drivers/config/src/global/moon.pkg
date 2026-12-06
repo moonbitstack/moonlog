@@ -1,10 +1,10 @@
 import {
   "moonbitstack/moonlog",
   "moonbitstack/moonlog/stdio",
-  "moonbitstack/moonlog/file",
-  "moonbitstack/moonlog/loki",
-  "moonbitstack/moonlog/mail",
-  "moonbitstack/moonlog/config",
+  "moonbitstack/moonlog-file" @file,
+  "moonbitstack/moonlog-loki" @loki,
+  "moonbitstack/moonlog-mail" @mail,
+  "moonbitstack/moonlog-config" @config,
   "moonbitlang/core/env",
   "moonbitlang/core/ref",
 }

@@ -1,6 +1,6 @@
 import {
   "moonbitstack/moonlog",
-  "moonbitstack/moonlog/file",
+  "moonbitstack/moonlog-file" @file,
   "moonbitlang/core/env",
 }
 

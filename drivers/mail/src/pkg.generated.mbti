@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitstack/moonlog/mail"
+package "moonbitstack/moonlog-mail"
 
 import {
   "moonbitlang/core/debug",

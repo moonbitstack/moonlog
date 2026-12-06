@@ -516,6 +516,19 @@ pub fn Redact::pattern(Self, StringView) -> Self raise Refused
 pub fn Redact::process(Self, Record, Env) -> Record?
 pub impl Processor for Redact
 
+pub struct Registry {
+  // private fields
+}
+pub fn Registry::build_layout(Self, String, Map[String, Value]) -> &Layout raise Refused
+pub fn Registry::build_processor(Self, String, Map[String, Value]) -> &Processor raise Refused
+pub fn Registry::build_sink(Self, String, Map[String, Value]) -> &Sink raise Refused
+pub fn Registry::level(Self, StringView) -> Level?
+pub fn Registry::new() -> Self
+pub fn Registry::register_layout(Self, String, (Map[String, Value]) -> &Layout raise Refused) -> Unit
+pub fn Registry::register_level(Self, Level) -> Unit
+pub fn Registry::register_processor(Self, String, (Map[String, Value]) -> &Processor raise Refused) -> Unit
+pub fn Registry::register_sink(Self, String, (Map[String, Value]) -> &Sink raise Refused) -> Unit
+
 pub(all) struct Report {
   fault : Fault?
   phase : Phase?

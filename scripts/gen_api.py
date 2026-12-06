@@ -23,15 +23,16 @@ GROUPS = [
     ("slots", "Slots and health", ["slot", "breaker"]),
     ("alarms", "Alarms", ["alarm"]),
     ("hub", "Hub and logger", ["hub", "logger", "scene"]),
+    ("registry", "Registry", ["registry"]),
     ("profiles", "Profiles", ["profile"]),
 ]
 PACKAGES = [
-    ("stdio", "stdio", "A console on standard output, standard error, or both"),
-    ("file", "file", "A file that rotates itself"),
-    ("loki", "loki", "Entries pushed to Loki"),
-    ("mail", "mail", "Records mailed as one letter"),
-    ("config", "config", "A document read, checked and written back"),
-    ("global", "global", "The process-wide hub"),
+    ("stdio", "moonlog/stdio", "A console on standard output, standard error, or both", SRC / "stdio"),
+    ("file", "moonlog-file", "A file that rotates itself", ROOT / "drivers" / "file" / "src"),
+    ("loki", "moonlog-loki", "Entries pushed to Loki", ROOT / "drivers" / "loki" / "src"),
+    ("mail", "moonlog-mail", "Records mailed as one letter", ROOT / "drivers" / "mail" / "src"),
+    ("config", "moonlog-config", "A document read, checked and written back", ROOT / "drivers" / "config" / "src"),
+    ("global", "moonlog-config/global", "The process-wide hub", ROOT / "drivers" / "config" / "src" / "global"),
 ]
 DECL = re.compile(
     r"^pub(?:\((?:all|open)\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
@@ -237,10 +238,9 @@ def render():
             body.extend(entries[key]["types"][name])
         body.extend(entries[key]["loose"])
         body.append("")
-    for key, title, blurb in PACKAGES:
-        package = SRC / key
+    for key, title, blurb, package in PACKAGES:
         body.append(
-            f'        <h2 id="{key}" data-api-group>moonlog/{html.escape(title)}</h2>\n'
+            f'        <h2 id="{key}" data-api-group>{html.escape(title)}</h2>\n'
             f'        <p class="note">{html.escape(blurb)}.</p>\n'
         )
         package_listed = items(package / "pkg.generated.mbti")
@@ -252,8 +252,8 @@ def render():
         body.append("")
 
     rail = [f'        <a href="#{key}">{html.escape(title)}</a>' for key, title, _ in GROUPS]
-    rail.append('        <div class="group">Subpackages</div>')
-    rail += [f'        <a href="#{key}">moonlog/{html.escape(title)}</a>' for key, title, _ in PACKAGES]
+    rail.append('        <div class="group">Subpackages & Drivers</div>')
+    rail += [f'        <a href="#{key}">{html.escape(title)}</a>' for key, title, _, _ in PACKAGES]
 
     page = (ROOT / "docs" / "api.template.html").read_text(encoding="utf-8")
     page = page.replace("<!-- body -->", "\n".join(body))

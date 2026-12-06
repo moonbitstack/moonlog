@@ -59,10 +59,10 @@ jobs:
           moon run src/examples/02-formats
           moon run src/examples/03-service
           moon run --target native src/examples/04-console
-          moon run --target native src/examples/05-file
-          moon run --target native src/examples/06-config
-          moon run --target native src/examples/07-shipping
-          moon run --target native src/examples/08-world
+          (cd drivers/config && moon run --target native src/examples/05-file)
+          (cd drivers/config && moon run --target native src/examples/06-config)
+          (cd drivers/config && moon run --target native src/examples/07-shipping)
+          (cd drivers/config && moon run --target native src/examples/08-world)
           moon run src/examples/09-alias
 
       - name: lint (fmt is clean)
@@ -149,8 +149,8 @@ jobs:
           MOONLOG_LOKI_URL: http://127.0.0.1:3100
           MOONLOG_SMTP_HOST: 127.0.0.1
         run: |
-          moon test --target native -p moonbitstack/moonlog/loki
-          moon test --target native -p moonbitstack/moonlog/mail
+          (cd drivers/loki && moon test --target native)
+          (cd drivers/mail && moon test --target native)
 
       # What the tests pushed and sent has to be there when read back from the
       # server's own API, which is the only proof the bytes went out as they
@@ -214,7 +214,7 @@ jobs:
           fi
           rm -f "$MOONLOG_LOKI_WAITING"
           docker pause "$container"
-          moon test src/loki/paused_wbtest.mbt --target native -i 0 &
+          (cd drivers/loki && moon test src/paused_wbtest.mbt --target native -i 0) &
           test_pid=$!
           waiting=0
           for _ in $(seq 600); do
@@ -249,7 +249,7 @@ jobs:
           fi
           rm -f "$MOONLOG_SMTP_WAITING"
           docker stop "$container"
-          moon test src/mail/stopped_wbtest.mbt --target native -i 0 &
+          (cd drivers/mail && moon test src/stopped_wbtest.mbt --target native -i 0) &
           test_pid=$!
           waiting=0
           for _ in $(seq 600); do

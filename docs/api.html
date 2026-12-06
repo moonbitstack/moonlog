@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <span class="glyph">≡</span>
           <span>moonlog</span>
-          <span class="ver">0.2.2</span>
+          <span class="ver">0.3.0</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -66,14 +66,15 @@
         <a href="#slots">Slots and health</a>
         <a href="#alarms">Alarms</a>
         <a href="#hub">Hub and logger</a>
+        <a href="#registry">Registry</a>
         <a href="#profiles">Profiles</a>
-        <div class="group">Subpackages</div>
+        <div class="group">Subpackages & Drivers</div>
         <a href="#stdio">moonlog/stdio</a>
-        <a href="#file">moonlog/file</a>
-        <a href="#loki">moonlog/loki</a>
-        <a href="#mail">moonlog/mail</a>
-        <a href="#config">moonlog/config</a>
-        <a href="#global">moonlog/global</a>
+        <a href="#file">moonlog-file</a>
+        <a href="#loki">moonlog-loki</a>
+        <a href="#mail">moonlog-mail</a>
+        <a href="#config">moonlog-config</a>
+        <a href="#global">moonlog-config/global</a>
       </aside>
 
       <main class="doc">
@@ -1149,6 +1150,49 @@
           <p class="what">A plain scene: no colour, the default vocabulary, an identity that names nobody.</p>
         </div>
 
+        <h2 id="registry" data-api-group>Registry</h2>
+
+        <div class="entry" data-api-entry="Registry Registry registry of user defined sinks  layouts  processors and custom levels ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">Registry</span><span class="rest"></span></div>
+          <p class="what">Registry of user-defined sinks, layouts, processors and custom levels.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::build_layout build_layout builds a registered layout from  kind  and  options  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::build_layout</span><span class="rest">(Self, String, Map[String, Value]) -&gt; &amp;Layout raise Refused</span></div>
+          <p class="what">Builds a registered layout from <code>kind</code> and <code>options</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::build_processor build_processor builds a registered processor from  kind  and  options  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::build_processor</span><span class="rest">(Self, String, Map[String, Value]) -&gt; &amp;Processor raise Refused</span></div>
+          <p class="what">Builds a registered processor from <code>kind</code> and <code>options</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::build_sink build_sink builds a registered sink from  kind  and  options  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::build_sink</span><span class="rest">(Self, String, Map[String, Value]) -&gt; &amp;Sink raise Refused</span></div>
+          <p class="what">Builds a registered sink from <code>kind</code> and <code>options</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::level level looks up a registered custom level by name ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::level</span><span class="rest">(Self, StringView) -&gt; Level?</span></div>
+          <p class="what">Looks up a registered custom level by name.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::new new creates an empty component registry ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::new</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Creates an empty component registry.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::register_layout register_layout registers a custom layout builder under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_layout</span><span class="rest">(Self, String, (Map[String, Value]) -&gt; &amp;Layout raise Refused) -&gt; Unit</span></div>
+          <p class="what">Registers a custom layout builder under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::register_level register_level registers a custom severity level under its lower case name ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_level</span><span class="rest">(Self, Level) -&gt; Unit</span></div>
+          <p class="what">Registers a custom severity level under its lower-case name.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::register_processor register_processor registers a custom processor builder under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_processor</span><span class="rest">(Self, String, (Map[String, Value]) -&gt; &amp;Processor raise Refused) -&gt; Unit</span></div>
+          <p class="what">Registers a custom processor builder under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::register_sink register_sink registers a custom sink builder under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_sink</span><span class="rest">(Self, String, (Map[String, Value]) -&gt; &amp;Sink raise Refused) -&gt; Unit</span></div>
+          <p class="what">Registers a custom sink builder under <code>kind</code>.</p>
+        </div>
+
         <h2 id="profiles" data-api-group>Profiles</h2>
 
         <div class="entry" data-api-entry="Profile Profile another logger whose defaults an application can take on   a profile changes four things at once   the default line  the stream a console writes to  the level it starts at  and the variables a filter is read from   because those four are what a deployment already expects when it moves from one logger to another ">
@@ -1244,7 +1288,7 @@
           <p class="what">Whether a slot writing to <code>stream</code> should carry escapes.  <code>Auto</code> asks for both streams, so a run whose log is piped into a file gets plain lines even though its failures still reach the terminal.</p>
         </div>
 
-        <h2 id="file" data-api-group>moonlog/file</h2>
+        <h2 id="file" data-api-group>moonlog-file</h2>
         <p class="note">A file that rotates itself.</p>
 
         <div class="entry" data-api-entry="File File a sink that appends each entry to a file  rotating it when it grows too large or too old   the file is opened on the first write  so a sink that cannot open its file is a failing slot rather than a failure at startup  the health machine puts the sink down  the alarm says why  and a probe retries   reopen  picks up a file that an outside tool moved away   segments are named   file   20261101t090000    or   gz  too when  compress  is on  and are pruned by  limits  after every cut  names are utc  so a directory listing reads as a history  implements  sink  ">
@@ -1328,7 +1372,7 @@
           <p class="what">The same rotation, with a size limit.</p>
         </div>
 
-        <h2 id="loki" data-api-group>moonlog/loki</h2>
+        <h2 id="loki" data-api-group>moonlog-loki</h2>
         <p class="note">Entries pushed to Loki.</p>
 
         <div class="entry" data-api-entry="Limits Limits how much a loki sink holds while it waits for its next push  and how much goes in one request    capacity  is a ceiling on entries waiting to be sent  when the queue is full the oldest goes  because a shipper that stops the program it logs for is worse than one that loses the start of an outage   timeout  is in seconds and applies to one request ">
@@ -1420,7 +1464,7 @@
           <p class="what">How a status is read: 2xx landed, 400 and 404 will never land, everything else — 408, 429, 5xx — is worth another try.</p>
         </div>
 
-        <h2 id="mail" data-api-group>moonlog/mail</h2>
+        <h2 id="mail" data-api-group>moonlog-mail</h2>
         <p class="note">Records mailed as one letter.</p>
 
         <div class="entry" data-api-entry="Mail Mail a sink that mails the records a deployment cannot afford to lose   it is the mail handler a service already knows  a level of its own  a window in which a burst becomes one mail  and a ceiling on how many records one mail carries   write  only queues   a log call never waits for smtp   and  send  does the talking  from the application s own async loop  when the server is down the mail stays queued  and the slot s retries  health machine and alarm take over from there  implements  sink  ">
@@ -1508,7 +1552,7 @@
           <p class="what">How long a batch of records is gathered before it is mailed.</p>
         </div>
 
-        <h2 id="config" data-api-group>moonlog/config</h2>
+        <h2 id="config" data-api-group>moonlog-config</h2>
         <p class="note">A document read, checked and written back.</p>
 
         <div class="entry" data-api-entry="Alarm Alarm an alarm as a document writes it  which sinks to try  in which tiers  how often to remind  and what to do when every tier is spent ">
@@ -1724,7 +1768,7 @@
           <p class="what">One second, the reminder an alarm gets when the document does not say.</p>
         </div>
 
-        <h2 id="global" data-api-group>moonlog/global</h2>
+        <h2 id="global" data-api-group>moonlog-config/global</h2>
         <p class="note">The process-wide hub.</p>
 
 
@@ -1745,7 +1789,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.2.2 · Apache-2.0</span>
+        <span>moonlog 0.3.0 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

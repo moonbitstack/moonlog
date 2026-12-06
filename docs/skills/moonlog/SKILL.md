@@ -77,6 +77,7 @@ The console and the file are sinks with slots of their own. A file opens on its
 first line, so a path it cannot open becomes a failing slot instead of a panic at
 startup.
 
+<!-- nocheck -->
 ```moonbit native
 let document =
   #|sinks:
