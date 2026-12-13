@@ -99,3 +99,51 @@ pub fn Registry::build_processor(
 pub fn Registry::level(self : Registry, name : StringView) -> Level? {
   self.levels.get(name.to_lower().to_owned())
 }
+
+///|
+/// Returns whether a custom sink builder is registered under `kind`.
+pub fn Registry::has_sink(self : Registry, kind : String) -> Bool {
+  self.sinks.contains(kind)
+}
+
+///|
+/// Returns whether a custom layout builder is registered under `kind`.
+pub fn Registry::has_layout(self : Registry, kind : String) -> Bool {
+  self.layouts.contains(kind)
+}
+
+///|
+/// Returns whether a custom processor builder is registered under `kind`.
+pub fn Registry::has_processor(self : Registry, kind : String) -> Bool {
+  self.processors.contains(kind)
+}
+
+///|
+/// Lists all registered custom sink kind names.
+pub fn Registry::sink_kinds(self : Registry) -> Array[String] {
+  let out : Array[String] = []
+  for kind, _ in self.sinks {
+    out.push(kind)
+  }
+  out
+}
+
+///|
+/// Lists all registered custom layout kind names.
+pub fn Registry::layout_kinds(self : Registry) -> Array[String] {
+  let out : Array[String] = []
+  for kind, _ in self.layouts {
+    out.push(kind)
+  }
+  out
+}
+
+///|
+/// Lists all registered custom processor kind names.
+pub fn Registry::processor_kinds(self : Registry) -> Array[String] {
+  let out : Array[String] = []
+  for kind, _ in self.processors {
+    out.push(kind)
+  }
+  out
+}

@@ -38,7 +38,7 @@ DECL = re.compile(
     r"^pub(?:\((?:all|open)\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
     r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
-BOILERPLATE = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|compare|op_\w+)\(")
+BOILERPLATE = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|compare|ge|gt|le|lt|op_\w+)\(")
 TRAIT = re.compile(r"^pub(?:\((?:all|open)\))?\s+trait\s+(\w+)")
 IMPL = re.compile(r"^pub impl\b.*\bfor (\w+) with fn (\w+)")
 

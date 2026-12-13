@@ -58,4 +58,10 @@ test "registry supports diy sink, layout, processor, and custom level" {
   logger.log(notice, "ready")
   logger.log(notice, "secret")
   assert_eq(lines, ["svc:notice:ready"])
+  assert_eq(reg.has_sink("mem"), true)
+  assert_eq(reg.has_layout("tag"), true)
+  assert_eq(reg.has_processor("drop_secret"), true)
+  assert_eq(reg.sink_kinds(), ["mem"])
+  assert_eq(reg.layout_kinds(), ["tag"])
+  assert_eq(reg.processor_kinds(), ["drop_secret"])
 }

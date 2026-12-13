@@ -165,3 +165,20 @@ test "a file slot writes where the document says, and flush leaves it there" {
   assert_eq(hub().status()[0].health, @moonlog.Health::Up)
   shutdown()
 }
+
+///|
+priv struct MiniLayout {}
+
+///|
+impl @moonlog.Layout for MiniLayout with fn render(_self, record, _scene) {
+  "mini:" + record.msg
+}
+
+///|
+test "layout_of_with resolves registered custom layouts before presets" {
+  let reg = @moonlog.Registry::new()
+  reg.register_layout("mini", fn(_opts) { (MiniLayout::{ } : MiniLayout) })
+  let layout = layout_of_with("mini", Some(reg))
+  let rec = @moonlog.Record::of(@moonlog.info, "app", "hello")
+  assert_eq(layout.render(rec, @moonlog.Scene::new()), "mini:hello")
+}

@@ -285,6 +285,7 @@ fn mail_of(
 fn slot_of(
   built : Built,
   described : @config.Slot,
+  registry? : @moonlog.Registry,
 ) -> @moonlog.Slot raise @config.Refused {
   let at = "slots." + described.name
   let mut slot = @moonlog.Slot::new(built.sink, name=described.name).kind(
@@ -305,7 +306,7 @@ fn slot_of(
     None => ()
   }
   match described.layout {
-    Some(spec) => slot = slot.layout(layout_of(spec))
+    Some(spec) => slot = slot.layout(layout_of_with(spec, registry))
     None => ()
   }
   match described.colour {

@@ -35,6 +35,8 @@ pub(all) struct Config {
   mut filter_env : String?
   /// The sink kinds the program brought beside the built-in ones.
   mut kinds : Array[Kind]
+  /// Optional component registry supplying custom sinks, layouts, and processors.
+  mut registry : @moonlog.Registry?
 }
 
 ///|
@@ -104,7 +106,24 @@ pub fn Config::new() -> Config {
     watch: None,
     filter_env: None,
     kinds: [],
+    registry: None,
   }
+}
+
+///|
+/// The component registry attached to this configuration, if any.
+pub fn Config::registry(self : Config) -> @moonlog.Registry? {
+  self.registry
+}
+
+///|
+/// Attaches a component registry to this configuration for `global` / custom builders.
+pub fn Config::with_registry(
+  self : Config,
+  registry : @moonlog.Registry,
+) -> Config {
+  self.registry = Some(registry)
+  self
 }
 
 ///|
@@ -165,9 +184,20 @@ pub fn Config::parse(
   format~ : Format = Format::Yaml,
   lookup~ : (String) -> String? = fn(name) { @env.get_env_var(name) },
   kinds? : Array[Kind],
+  registry? : @moonlog.Registry,
 ) -> Config raise Refused {
-  let kinds = kinds.unwrap_or([])
-  checked(kinds)
+  let merged_kinds : Array[Kind] = []
+  for k in kinds.unwrap_or([]) {
+    merged_kinds.push(k)
+  }
+  if registry is Some(reg) {
+    for k in kinds_from_registry(reg) {
+      if !merged_kinds.iter().any(existing => existing.name == k.name) {
+        merged_kinds.push(k)
+      }
+    }
+  }
+  checked(merged_kinds)
   let tree = format.read(text, "")
   let root = match as_table(tree) {
     Some(root) => root
@@ -177,10 +207,11 @@ pub fn Config::parse(
   // profile `compat` or its alarms in a table is the shared specification's,
   // and is read by `spec_of`.
   if root.get("sinks") is Some(_) || root.get("compat") is Some(_) {
-    return spec_of(root, lookup, kinds)
+    return spec_of(root, lookup, merged_kinds, registry?)
   }
   let config = Config::new()
-  config.kinds = kinds
+  config.kinds = merged_kinds
+  config.registry = registry
   match root.get("levels") {
     Some(value) => config.levels = levels_of(value)
     None => ()
@@ -197,7 +228,7 @@ pub fn Config::parse(
           config.levels,
         )
       "level" => level_min = Some(level_named(key, value, config.levels))
-      "slots" => config.slots = slots_of(value, lookup, kinds)
+      "slots" => config.slots = slots_of(value, lookup, merged_kinds, registry?)
       "alarm" => config.alarm = Some(alarm_of(value, lookup))
       "app" => config.app = word(key, value)
       "env" => config.env = word(key, value)
@@ -250,6 +281,7 @@ fn slots_of(
   value : Json,
   lookup : (String) -> String?,
   kinds : Array[Kind],
+  registry? : @moonlog.Registry,
 ) -> Array[Slot] raise Refused {
   let table = match as_table(value) {
     Some(table) => table
@@ -257,7 +289,7 @@ fn slots_of(
   }
   let slots : Array[Slot] = []
   for name, body in table {
-    slots.push(slot_of(name, body, lookup, kinds))
+    slots.push(slot_of(name, body, lookup, kinds, registry?))
   }
   slots
 }
@@ -271,6 +303,7 @@ fn slot_of(
   kinds : Array[Kind],
   at? : String,
   levels? : Array[@moonlog.Level],
+  registry? : @moonlog.Registry,
 ) -> Slot raise Refused {
   let at = at.unwrap_or("slots." + name)
   let levels = levels.unwrap_or([])
@@ -286,11 +319,16 @@ fn slot_of(
       }
     None => raise missing(at + ".kind", "the kind of sink this is")
   }
-  let known = match settings_of(kind) {
-    Some(known) => known
+  let (known, open_keys) = match settings_of(kind) {
+    Some(known) => (known, false)
     None =>
       match own(kinds, kind) {
-        Some(mine) => loose(mine)
+        Some(mine) =>
+          if mine.keys.contains("*") {
+            ([], true)
+          } else {
+            (loose(mine), false)
+          }
         None =>
           raise refuse(
             at + ".kind",
@@ -304,7 +342,11 @@ fn slot_of(
   for key, value in table {
     let setting = match setting_of(known, key) {
       Some(setting) => Some(setting)
-      None => setting_of(common, key)
+      None =>
+        match setting_of(common, key) {
+          Some(setting) => Some(setting)
+          None => if open_keys { Some(Setting::Any) } else { None }
+        }
     }
     if key == "queue" || key == "process" {
       // A queue and a chain are read below: one may be a table or a number,
@@ -366,7 +408,7 @@ fn slot_of(
         Some(items) => items
         None => raise refuse(at + ".process", shown(value), "a list of steps")
       }
-      let chain = chain_of(at + ".process", value, levels)
+      let chain = chain_of(at + ".process", value, levels, registry?)
       let written : Array[Json] = []
       for item in items {
         written.push(item)

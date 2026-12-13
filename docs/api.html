@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <img src="assets/logo.svg" alt="" width="22" height="22" style="align-self:center;flex:none">
           <span>moonlog</span>
-          <span class="ver">0.5.0</span>
+          <span class="ver">0.5.1</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -1184,6 +1184,22 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::build_sink</span><span class="rest">(Self, String, Map[String, Value]) -&gt; &amp;Sink raise Refused</span></div>
           <p class="what">Builds a registered sink from <code>kind</code> and <code>options</code>.</p>
         </div>
+        <div class="entry" data-api-entry="Registry::has_layout has_layout returns whether a custom layout builder is registered under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::has_layout</span><span class="rest">(Self, String) -&gt; Bool</span></div>
+          <p class="what">Returns whether a custom layout builder is registered under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::has_processor has_processor returns whether a custom processor builder is registered under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::has_processor</span><span class="rest">(Self, String) -&gt; Bool</span></div>
+          <p class="what">Returns whether a custom processor builder is registered under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::has_sink has_sink returns whether a custom sink builder is registered under  kind  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::has_sink</span><span class="rest">(Self, String) -&gt; Bool</span></div>
+          <p class="what">Returns whether a custom sink builder is registered under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::layout_kinds layout_kinds lists all registered custom layout kind names ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::layout_kinds</span><span class="rest">(Self) -&gt; Array[String]</span></div>
+          <p class="what">Lists all registered custom layout kind names.</p>
+        </div>
         <div class="entry" data-api-entry="Registry::level level looks up a registered custom level by name ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::level</span><span class="rest">(Self, StringView) -&gt; Level?</span></div>
           <p class="what">Looks up a registered custom level by name.</p>
@@ -1191,6 +1207,10 @@
         <div class="entry" data-api-entry="Registry::new new creates an empty component registry ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::new</span><span class="rest">() -&gt; Self</span></div>
           <p class="what">Creates an empty component registry.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::processor_kinds processor_kinds lists all registered custom processor kind names ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::processor_kinds</span><span class="rest">(Self) -&gt; Array[String]</span></div>
+          <p class="what">Lists all registered custom processor kind names.</p>
         </div>
         <div class="entry" data-api-entry="Registry::register_layout register_layout registers a custom layout builder under  kind  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_layout</span><span class="rest">(Self, String, (Map[String, Value]) -&gt; &amp;Layout raise Refused) -&gt; Unit</span></div>
@@ -1207,6 +1227,10 @@
         <div class="entry" data-api-entry="Registry::register_sink register_sink registers a custom sink builder under  kind  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::register_sink</span><span class="rest">(Self, String, (Map[String, Value]) -&gt; &amp;Sink raise Refused) -&gt; Unit</span></div>
           <p class="what">Registers a custom sink builder under <code>kind</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Registry::sink_kinds sink_kinds lists all registered custom sink kind names ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Registry::sink_kinds</span><span class="rest">(Self) -&gt; Array[String]</span></div>
+          <p class="what">Lists all registered custom sink kind names.</p>
         </div>
 
         <h2 id="profiles" data-api-group>Profiles</h2>
@@ -1580,7 +1604,7 @@
           <p class="what">The alarm as the hub wants it.</p>
         </div>
         <div class="entry" data-api-entry="Config Config a logging configuration  read from a document and checked against the settings the shipped sinks read   reading a document does not build anything  it says what the deployment asked for  and the application   or  moonlog global    turns that into sinks  that split is what lets the same document be checked  dumped and reloaded without a file system in the way ">
-          <div class="sig"><span class="kind ty">type</span><span class="name">Config</span><span class="rest">mut profile : @moonlog.Profile, mut filter : String, mut slots : Array[Slot], mut alarm : Alarm?, mut app : String, mut env : String, mut instance : String, mut levels : Array[@moonlog.Level], mut chain : Array[&amp;@moonlog.Processor], mut process : Array[@json.Json], mut alarms : Array[(String, Alarm)], mut watch : Int64?, mut filter_env : String?, mut kinds : Array[Kind]</span></div>
+          <div class="sig"><span class="kind ty">type</span><span class="name">Config</span><span class="rest">mut profile : @moonlog.Profile, mut filter : String, mut slots : Array[Slot], mut alarm : Alarm?, mut app : String, mut env : String, mut instance : String, mut levels : Array[@moonlog.Level], mut chain : Array[&amp;@moonlog.Processor], mut process : Array[@json.Json], mut alarms : Array[(String, Alarm)], mut watch : Int64?, mut filter_env : String?, mut kinds : Array[Kind], mut registry : @moonlog.Registry?</span></div>
           <p class="what">A logging configuration, read from a document and checked against the settings the shipped sinks read.  Reading a document does not build anything: it says what the deployment asked for, and the application — or <code>moonlog/global</code> — turns that into sinks. That split is what lets the same document be checked, dumped and reloaded without a file system in the way.</p>
         </div>
         <div class="entry" data-api-entry="Config::alarm alarm the alarm the document describes  if any ">
@@ -1636,7 +1660,7 @@
           <p class="what">What a configuration with no document says: the default profile, the default filter, and nothing to write to.</p>
         </div>
         <div class="entry" data-api-entry="Config::parse parse reads a document      name   in any string is replaced by the environment variable of that name  a name the environment does not have is refused  because a configuration that silently logs to an empty url is worse than one that will not start    kinds  are sinks of the program s own that the document may name beside the built in ones ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Config::parse</span><span class="rest">(StringView, format? : Format, lookup? : (String) -&gt; String?, kinds? : Array[Kind]) -&gt; Self raise Refused</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Config::parse</span><span class="rest">(StringView, format? : Format, lookup? : (String) -&gt; String?, kinds? : Array[Kind], registry? : @moonlog.Registry) -&gt; Self raise Refused</span></div>
           <p class="what">Reads a document.  <code>${NAME}</code> in any string is replaced by the environment variable of that name; a name the environment does not have is refused, because a configuration that silently logs to an empty URL is worse than one that will not start.  <code>kinds</code> are sinks of the program's own that the document may name beside the built-in ones.</p>
         </div>
         <div class="entry" data-api-entry="Config::process process the chain s steps as the document wrote them  which is what  dump  writes back ">
@@ -1646,6 +1670,10 @@
         <div class="entry" data-api-entry="Config::profile profile the profile the document asks for ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::profile</span><span class="rest">(Self) -&gt; @moonlog.Profile</span></div>
           <p class="what">The profile the document asks for.</p>
+        </div>
+        <div class="entry" data-api-entry="Config::registry registry the component registry attached to this configuration  if any ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Config::registry</span><span class="rest">(Self) -&gt; @moonlog.Registry?</span></div>
+          <p class="what">The component registry attached to this configuration, if any.</p>
         </div>
         <div class="entry" data-api-entry="Config::save save writes the configuration to  path  in the format its extension asks for ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::save</span><span class="rest">(Self, path~ : String) -&gt; Unit raise Refused</span></div>
@@ -1675,6 +1703,10 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::watch_span</span><span class="rest">(Self) -&gt; Int64?</span></div>
           <p class="what">How often the document asks for its file to be checked, in nanoseconds.  Named <code>watch_span</code> because <code>Config::watch</code> is the watcher this package hands back for a file.</p>
         </div>
+        <div class="entry" data-api-entry="Config::with_registry with_registry attaches a component registry to this configuration for  global    custom builders ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Config::with_registry</span><span class="rest">(Self, @moonlog.Registry) -&gt; Self</span></div>
+          <p class="what">Attaches a component registry to this configuration for <code>global</code> / custom builders.</p>
+        </div>
         <div class="entry" data-api-entry="Format Format the three shapes a configuration file is written in  all three read into the same tree  so the same document means the same configuration whichever one it is written in ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Format</span><span class="rest">Yaml · Json · Toml</span></div>
           <p class="what">The three shapes a configuration file is written in. All three read into the same tree, so the same document means the same configuration whichever one it is written in.</p>
@@ -1702,6 +1734,10 @@
         <div class="entry" data-api-entry="Kind Kind a sink of your own that a document can name  what  kind  it answers to  the keys it reads beside the ones every slot has  and how to make it from the slot once the document is read   a name a built in kind has is refused  a document that says  file  should not change meaning with what the program passed in ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Kind</span><span class="rest">name : String, keys : Array[String], build : (Slot) -&gt; &amp;@moonlog.Sink raise Refused</span></div>
           <p class="what">A sink of your own that a document can name: what <code>kind</code> it answers to, the keys it reads beside the ones every slot has, and how to make it from the slot once the document is read.  A name a built-in kind has is refused: a document that says <code>file</code> should not change meaning with what the program passed in.</p>
+        </div>
+        <div class="entry" data-api-entry="Kind::from_registry from_registry wraps a custom sink registered on  registry  as a config  kind    when  keys  is omitted  arbitrary kind specific keys are forwarded to  registry build_sink name  slot_options slot    for validation ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Kind::from_registry</span><span class="rest">(String, @moonlog.Registry, keys? : Array[String]) -&gt; Self</span></div>
+          <p class="what">Wraps a custom sink registered on <code>registry</code> as a config <code>Kind</code>.  When <code>keys</code> is omitted, arbitrary kind-specific keys are forwarded to <code>registry.build_sink(name, slot_options(slot))</code> for validation.</p>
         </div>
         <div class="entry" data-api-entry="Kind::new new a kind called  name   built by  build   whose keys are checked for being there and no more  the shape of each is for  build  to judge  through  slot  text  and the rest ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Kind::new</span><span class="rest">(String, (Slot) -&gt; &amp;@moonlog.Sink raise Refused, keys? : Array[String]) -&gt; Self</span></div>
@@ -1767,6 +1803,14 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Watcher::poll</span><span class="rest">(Self) -&gt; Result[Config?, String]</span></div>
           <p class="what">The newest configuration, when the file has changed since the last answer.  <code>Ok(None)</code> means the bytes are unchanged. An <code>Err</code> means the file changed and the new one will not do — the caller keeps what it has and decides whether to say so.</p>
         </div>
+        <div class="entry" data-api-entry="json_to_value json_to_value converts a json configuration value into a   moonlog value  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">json_to_value</span><span class="rest">(@json.Json) -&gt; @moonlog.Value</span></div>
+          <p class="what">Converts a JSON configuration value into a <code>@moonlog.Value</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="kinds_from_registry kinds_from_registry builds  kind  adapters for every custom sink registered on  registry  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">kinds_from_registry</span><span class="rest">(@moonlog.Registry) -&gt; Array[Kind]</span></div>
+          <p class="what">Builds <code>Kind</code> adapters for every custom sink registered on <code>registry</code>.</p>
+        </div>
         <div class="entry" data-api-entry="nanos_as_span nanos_as_span a span in the shortest form that reads back as the same number of nanoseconds ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">nanos_as_span</span><span class="rest">(Int64) -&gt; String</span></div>
           <p class="what">A span in the shortest form that reads back as the same number of nanoseconds.</p>
@@ -1782,6 +1826,10 @@
         <div class="entry" data-api-entry="remind_default remind_default one second  the reminder an alarm gets when the document does not say ">
           <div class="sig"><span class="kind fn">let</span><span class="name">remind_default</span><span class="rest">Int64</span></div>
           <p class="what">One second, the reminder an alarm gets when the document does not say.</p>
+        </div>
+        <div class="entry" data-api-entry="slot_options slot_options converts a slot s kind specific settings into an option map for  registry  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">slot_options</span><span class="rest">(Slot) -&gt; Map[String, @moonlog.Value]</span></div>
+          <p class="what">Converts a slot's kind-specific settings into an option map for <code>Registry</code>.</p>
         </div>
 
         <h2 id="global" data-api-group>moonlog/global</h2>
@@ -1849,7 +1897,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.5.0 · Apache-2.0</span>
+        <span>moonlog 0.5.1 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

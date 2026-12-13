@@ -8,6 +8,22 @@
 /// written out in full, or one of the seven preset names. Nothing at all is the
 /// profile's own pattern, which is what a deployment that says nothing gets.
 pub fn layout_of(spec : String) -> &@moonlog.Layout raise @config.Refused {
+  layout_of_with(spec, None)
+}
+
+///|
+/// Resolves a layout specification against an optional `Registry` before
+/// falling back to built-in layouts and presets.
+pub fn layout_of_with(
+  spec : String,
+  registry : @moonlog.Registry?,
+) -> &@moonlog.Layout raise @config.Refused {
+  if registry is Some(reg) && reg.has_layout(spec) {
+    return reg.build_layout(spec, Map([])) catch {
+      @moonlog.Refused(got~, want~, ..) =>
+        raise @config.Refused::Refused(at="layout", got~, want~)
+    }
+  }
   let at = "SERLOG_FORMAT"
   if spec == "" {
     raise @config.Refused::Refused(at~, got="nothing", want="a format")

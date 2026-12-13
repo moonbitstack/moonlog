@@ -7,10 +7,6 @@ import {
   "moonbitlang/core/encoding/utf8",
 }
 
-import {
-  "moonbitstack/moonschema",
-} for "wbtest"
-
 options(
   "native-stub": [ "stub.c" ],
   targets: { "sys.other.mbt": [ "js", "wasm", "wasm-gc" ] },

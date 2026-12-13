@@ -25,9 +25,11 @@ fn spec_of(
   root : Map[String, Json],
   lookup : (String) -> String?,
   kinds : Array[Kind],
+  registry? : @moonlog.Registry,
 ) -> Config raise Refused {
   let config = Config::new()
   config.kinds = kinds
+  config.registry = registry
   // Levels are read before anything that may name one.
   match root.get("levels") {
     Some(value) => config.levels = levels_of(value)
@@ -90,7 +92,13 @@ fn spec_of(
   }
   match sinks {
     Some(value) =>
-      config.slots = spec_sinks(value, config.levels, lookup, kinds)
+      config.slots = spec_sinks(
+        value,
+        config.levels,
+        lookup,
+        kinds,
+        registry?=config.registry,
+      )
     None => ()
   }
   // A named alarm a sink points at has to be one the document defines.
@@ -190,7 +198,12 @@ fn build_chain(
         Some(items) => items
         None => raise refuse("process", shown(value), "a list of steps")
       }
-      config.chain = chain_of("process", value, config.levels)
+      config.chain = chain_of(
+        "process",
+        value,
+        config.levels,
+        registry?=config.registry,
+      )
       for item in items {
         config.process.push(item)
       }
@@ -319,6 +332,7 @@ fn chain_of(
   at : String,
   value : Json,
   levels : Array[@moonlog.Level],
+  registry? : @moonlog.Registry,
 ) -> Array[&@moonlog.Processor] raise Refused {
   let items = match as_list(value) {
     Some(items) => items
@@ -326,7 +340,7 @@ fn chain_of(
   }
   let chain : Array[&@moonlog.Processor] = []
   for index, item in items {
-    chain.push(step_of(at + "." + index.to_string(), item, levels))
+    chain.push(step_of(at + "." + index.to_string(), item, levels, registry?))
   }
   chain
 }
@@ -337,6 +351,7 @@ fn step_of(
   at : String,
   item : Json,
   levels : Array[@moonlog.Level],
+  registry? : @moonlog.Registry,
 ) -> &@moonlog.Processor raise Refused {
   let (name, options) = match item {
     String(name) => (name, None)
@@ -388,11 +403,28 @@ fn step_of(
     "limit" => limit_step(at + "." + name, options)
     "dedupe" => dedupe_step(at + "." + name, options)
     _ =>
-      raise refuse(
-        at,
-        "`" + name + "`",
-        "redact, sanitise, fields, match, exclude, sample, limit or dedupe",
-      )
+      if registry is Some(reg) && reg.has_processor(name) {
+        let opts : Map[String, @moonlog.Value] = Map([])
+        match options {
+          Some(Object(entries)) =>
+            for k, v in entries {
+              opts[k] = json_to_value(v)
+            }
+          Some(other) =>
+            raise refuse(at + "." + name, shown(other), "a table of options")
+          None => ()
+        }
+        reg.build_processor(name, opts) catch {
+          @moonlog.Refused(got~, want~, ..) =>
+            raise refuse(at + "." + name, got, want)
+        }
+      } else {
+        raise refuse(
+          at,
+          "`" + name + "`",
+          "redact, sanitise, fields, match, exclude, sample, limit or dedupe",
+        )
+      }
   }
 }
 
@@ -788,6 +820,7 @@ fn spec_sinks(
   levels : Array[@moonlog.Level],
   lookup : (String) -> String?,
   kinds : Array[Kind],
+  registry? : @moonlog.Registry,
 ) -> Array[Slot] raise Refused {
   let items = match as_list(value) {
     Some(items) => items
@@ -835,7 +868,7 @@ fn spec_sinks(
     }
     seen.push(name)
     let translated = spec_sink_table(at, kind, fields)
-    let slot = slot_of(name, translated, lookup, kinds, at~, levels~)
+    let slot = slot_of(name, translated, lookup, kinds, at~, levels~, registry?)
     // A slot's own level or filter may name a level the document defined.
     match slot.filter {
       Some(spec) =>

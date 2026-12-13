@@ -216,7 +216,7 @@ pub impl Compare for Level with fn compare(self, other) {
 }
 
 ///|
-pub extend Level with Compare::{compare, op_ge, op_gt, op_le, op_lt}
+pub extend Level with Compare::{compare, ge, gt, le, lt}
 
 ///|
 pub impl Show for Level with fn output(self, logger) {

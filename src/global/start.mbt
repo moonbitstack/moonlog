@@ -258,7 +258,11 @@ pub fn start(
         Some(mail) => mails.push(mail)
         None => ()
       }
-      let mut slot = slot_of(built, described)
+      let mut slot = slot_of(
+        built,
+        described,
+        registry?=config.bind(c => c.registry()),
+      )
       if described.alarm_only {
         slot = slot.alarm_only()
       }

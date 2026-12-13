@@ -317,15 +317,15 @@ pub fn Level::colour(Self) -> Colour
 pub fn Level::compare(Self, Self) -> Int32
 pub fn Level::equal(Self, Self) -> Bool
 pub fn Level::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Level::ge(Self, Self) -> Bool
+pub fn Level::gt(Self, Self) -> Bool
 pub fn Level::label(Self, Profile) -> String
+pub fn Level::le(Self, Self) -> Bool
 pub fn Level::logstash(Self) -> Int32
+pub fn Level::lt(Self, Self) -> Bool
 pub fn Level::name(Self) -> String
 pub fn Level::named(Self, String) -> Self
 pub fn Level::not_equal(Self, Self) -> Bool
-pub fn Level::op_ge(Self, Self) -> Bool
-pub fn Level::op_gt(Self, Self) -> Bool
-pub fn Level::op_le(Self, Self) -> Bool
-pub fn Level::op_lt(Self, Self) -> Bool
 pub fn Level::otel(Self) -> Int32
 pub fn Level::output(Self, &@builtin.Logger) -> Unit
 pub fn Level::parse(StringView) -> Self raise Refused
@@ -528,12 +528,18 @@ pub struct Registry {
 pub fn Registry::build_layout(Self, String, Map[String, Value]) -> &Layout raise Refused
 pub fn Registry::build_processor(Self, String, Map[String, Value]) -> &Processor raise Refused
 pub fn Registry::build_sink(Self, String, Map[String, Value]) -> &Sink raise Refused
+pub fn Registry::has_layout(Self, String) -> Bool
+pub fn Registry::has_processor(Self, String) -> Bool
+pub fn Registry::has_sink(Self, String) -> Bool
+pub fn Registry::layout_kinds(Self) -> Array[String]
 pub fn Registry::level(Self, StringView) -> Level?
 pub fn Registry::new() -> Self
+pub fn Registry::processor_kinds(Self) -> Array[String]
 pub fn Registry::register_layout(Self, String, (Map[String, Value]) -> &Layout raise Refused) -> Unit
 pub fn Registry::register_level(Self, Level) -> Unit
 pub fn Registry::register_processor(Self, String, (Map[String, Value]) -> &Processor raise Refused) -> Unit
 pub fn Registry::register_sink(Self, String, (Map[String, Value]) -> &Sink raise Refused) -> Unit
+pub fn Registry::sink_kinds(Self) -> Array[String]
 
 pub(all) struct Report {
   fault : Fault?

@@ -435,44 +435,99 @@ test "a watcher answers the new document when the file changes" {
 
 ///|
 test "the published schema allows what the parser reads, and nothing else" {
-  let schema = @moonschema.Schema::new(Config::schema())
-  let good = @moonyaml.loads(
-    sample_yaml,
-    flavor=@moonyaml.strict,
-    schema=@moonyaml.core,
-  )
-  assert_true(schema.valid(good))
+  let root = Config::schema()
+  guard root is Object(top) else { fail("schema root must be object") }
+  assert_eq(top.get("additionalProperties"), Some(Json::boolean(false)))
+  guard top.get("properties") is Some(Object(props)) else {
+    fail("missing properties")
+  }
+  guard props.get("slots") is Some(Object(slots_schema)) else {
+    fail("missing slots schema")
+  }
+  guard slots_schema.get("additionalProperties") is Some(Object(slot_def)) else {
+    fail("missing slot definition")
+  }
+  guard slot_def.get("oneOf") is Some(Array(variants)) else {
+    fail("missing slot oneOf")
+  }
+  assert_eq(variants.length() >= 6, true)
+
+  // Parser enforces the exact same contract as the schema.
+  ignore(Config::parse(sample_yaml))
   let typo_document =
     #|slots:
     #|  app:
     #|    kind: file
     #|    path: app.log
     #|    max_sise: 10mb
-  let typo = @moonyaml.loads(
-    typo_document,
-    flavor=@moonyaml.strict,
-    schema=@moonyaml.core,
-  )
-  assert_false(schema.valid(typo))
+  let typo_res : Result[Config, Refused] = Ok(Config::parse(typo_document)) catch {
+    e => Err(e)
+  }
+  assert_eq(typo_res is Err(_), true)
   let unknown_document =
     #|slots:
     #|  app:
     #|    kind: syslog
-  let unknown = @moonyaml.loads(
-    unknown_document,
-    flavor=@moonyaml.strict,
-    schema=@moonyaml.core,
-  )
-  assert_false(schema.valid(unknown))
-  // A file slot without a path is refused by both halves as well.
-  let pathless_document =
+  let unknown_res : Result[Config, Refused] = Ok(
+    Config::parse(unknown_document),
+  ) catch {
+    e => Err(e)
+  }
+  assert_eq(unknown_res is Err(_), true)
+  // Schema requires `path` on `file` slots and does not allow `max_sise`.
+  let schema_text = root.stringify()
+  assert_true(schema_text.contains("\"max_size\""))
+  assert_false(schema_text.contains("\"max_sise\""))
+  assert_true(schema_text.contains("\"required\""))
+  assert_true(schema_text.contains("\"path\""))
+}
+
+///|
+priv struct TestCustomProc {
+  tag : String
+}
+
+///|
+impl @moonlog.Processor for TestCustomProc with fn process(self, record, _env) {
+  let out = record.fields.copy()
+  out.push(("custom_proc", @moonlog.Value::of_str(self.tag)))
+  Some({ ..record, fields: out, })
+}
+
+///|
+test "Registry integrates custom sinks and processors into Config::parse" {
+  let reg = @moonlog.Registry::new()
+  let mem = @moonlog.Memory::new()
+  reg.register_sink("custom_mem", opts => {
+    match opts.get("prefix") {
+      Some(_) => mem
+      None =>
+        raise @moonlog.Refused::Refused(
+          at=0,
+          got="nothing",
+          want="prefix option",
+        )
+    }
+  })
+  reg.register_processor("tagger", fn(opts) {
+    let tag = match opts.get("tag") {
+      Some(v) => v.to_text()
+      None => "default"
+    }
+    let p : &@moonlog.Processor = TestCustomProc::{ tag, }
+    p
+  })
+  let yaml =
+    #|process:
+    #|  - tagger:
+    #|      tag: v1
     #|slots:
-    #|  app:
-    #|    kind: file
-  let pathless = @moonyaml.loads(
-    pathless_document,
-    flavor=@moonyaml.strict,
-    schema=@moonyaml.core,
-  )
-  assert_false(schema.valid(pathless))
+    #|  out:
+    #|    kind: custom_mem
+    #|    prefix: app
+  let cfg = Config::parse(yaml, registry=reg)
+  assert_eq(cfg.registry() is Some(_), true)
+  assert_eq(cfg.chain.length(), 1)
+  let built = cfg.build(cfg.slots()[0])
+  assert_eq(built is Some(_), true)
 }

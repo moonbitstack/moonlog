@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub fn json_to_value(@json.Json) -> @moonlog.Value
+
+pub fn kinds_from_registry(@moonlog.Registry) -> Array[Kind]
+
 pub fn nanos_as_span(Int64) -> String
 
 pub fn parse_size(String, StringView) -> Int64 raise Refused
@@ -14,6 +18,8 @@ pub fn parse_size(String, StringView) -> Int64 raise Refused
 pub fn parse_span(String, StringView) -> Int64 raise Refused
 
 pub let remind_default : Int64
+
+pub fn slot_options(Slot) -> Map[String, @moonlog.Value]
 
 // Errors
 pub(all) suberror Refused {
@@ -44,6 +50,7 @@ pub(all) struct Config {
   mut watch : Int64?
   mut filter_env : String?
   mut kinds : Array[Kind]
+  mut registry : @moonlog.Registry?
 }
 pub fn Config::alarm(Self) -> Alarm?
 pub fn Config::alarms(Self) -> Array[(String, Alarm)]
@@ -58,9 +65,10 @@ pub fn Config::instance(Self) -> String
 pub fn Config::levels(Self) -> Array[@moonlog.Level]
 pub fn Config::load(path~ : String) -> Self raise Refused
 pub fn Config::new() -> Self
-pub fn Config::parse(StringView, format? : Format, lookup? : (String) -> String?, kinds? : Array[Kind]) -> Self raise Refused
+pub fn Config::parse(StringView, format? : Format, lookup? : (String) -> String?, kinds? : Array[Kind], registry? : @moonlog.Registry) -> Self raise Refused
 pub fn Config::process(Self) -> Array[@json.Json]
 pub fn Config::profile(Self) -> @moonlog.Profile
+pub fn Config::registry(Self) -> @moonlog.Registry?
 pub fn Config::save(Self, path~ : String) -> Unit raise Refused
 pub fn Config::schema() -> @json.Json
 pub fn Config::slot(Self, String) -> Slot?
@@ -68,6 +76,7 @@ pub fn Config::slots(Self) -> Array[Slot]
 pub fn Config::to_json(Self) -> @json.Json
 pub fn Config::watch(path~ : String, format? : Format, lookup? : (String) -> String?) -> Watcher raise Refused
 pub fn Config::watch_span(Self) -> Int64?
+pub fn Config::with_registry(Self, @moonlog.Registry) -> Self
 
 pub(all) enum Format {
   Yaml
@@ -85,6 +94,7 @@ pub(all) struct Kind {
   keys : Array[String]
   build : (Slot) -> &@moonlog.Sink raise Refused
 }
+pub fn Kind::from_registry(String, @moonlog.Registry, keys? : Array[String]) -> Self
 pub fn Kind::new(String, (Slot) -> &@moonlog.Sink raise Refused, keys? : Array[String]) -> Self
 
 pub(all) struct Queue {
