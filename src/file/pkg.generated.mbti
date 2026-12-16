@@ -3,10 +3,13 @@ package "moonbitstack/moonlog/file"
 
 import {
   "moonbitlang/core/buffer",
+  "moonbitstack/moonknob",
   "moonbitstack/moonlog",
 }
 
 // Values
+#callsite(autofill(loc))
+pub fn[R] with_file(path~ : String, options? : FileOptions, rotation? : Rotation, limits? : Limits, clock? : () -> Int64, (File) -> R raise, loc~ : SourceLoc) -> R raise
 
 // Errors
 
@@ -37,6 +40,17 @@ pub fn File::slot(Self, name? : String) -> @moonlog.Slot
 pub fn File::write(Self, @moonlog.Entry) -> Result[Unit, String]
 pub fn File::written(Self) -> Int64
 pub impl @moonlog.Sink for File
+
+pub(all) struct FileOptions {
+  append : Bool
+  perms : Int32
+  mkdir : Bool
+  compress : Bool
+  buffer : Int32
+}
+pub fn FileOptions::default() -> Self
+#callsite(autofill(loc))
+pub fn FileOptions::resolve(config? : Self, append? : Bool, perms? : Int32, mkdir? : Bool, compress? : Bool, buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 pub(all) struct Limits {
   keep : Int32

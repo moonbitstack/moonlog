@@ -377,18 +377,25 @@ pub struct Logger {
   fields : Array[(String, Value)]
 }
 pub fn Logger::bound(Self, String, Value) -> Self
-pub fn Logger::debug(Self, String, fields? : Array[(String, Value)]) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::debug(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::enabled(Self, Level) -> Bool
-pub fn Logger::error(Self, String, fields? : Array[(String, Value)]) -> Unit
-pub fn Logger::fatal(Self, String, fields? : Array[(String, Value)]) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::error(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::fatal(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::hub(Self) -> Hub
-pub fn Logger::info(Self, String, fields? : Array[(String, Value)]) -> Unit
-pub fn Logger::log(Self, Level, String, fields? : Array[(String, Value)]) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::info(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::log(Self, Level, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::new(Hub, String) -> Self
 pub fn Logger::target(Self) -> String
-pub fn Logger::trace(Self, String, fields? : Array[(String, Value)]) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::trace(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::under(Self, String) -> Self
-pub fn Logger::warn(Self, String, fields? : Array[(String, Value)]) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::warn(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::with_duration(Self, Int64) -> Self
 pub fn Logger::with_fields(Self, Array[(String, Value)]) -> Self
 

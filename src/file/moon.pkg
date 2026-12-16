@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonlog",
+  "moonbitstack/moonknob",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",

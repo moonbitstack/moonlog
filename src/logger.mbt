@@ -84,12 +84,15 @@ pub fn Logger::enabled(self : Logger, level : Level) -> Bool {
 
 ///|
 /// Writes a message, with fields if there are any.
+#callsite(autofill(loc))
 pub fn Logger::log(
   self : Logger,
   level : Level,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
+  ignore(loc)
   if !self.enabled(level) {
     return
   }
@@ -102,62 +105,74 @@ pub fn Logger::log(
 
 ///|
 /// Writes at `trace`.
+#callsite(autofill(loc))
 pub fn Logger::trace(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(trace, msg, fields~)
+  self.log(trace, msg, fields~, loc~)
 }
 
 ///|
 /// Writes at `debug`.
+#callsite(autofill(loc))
 pub fn Logger::debug(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(debug, msg, fields~)
+  self.log(debug, msg, fields~, loc~)
 }
 
 ///|
 /// Writes at `info`.
+#callsite(autofill(loc))
 pub fn Logger::info(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(info, msg, fields~)
+  self.log(info, msg, fields~, loc~)
 }
 
 ///|
 /// Writes at `warn`.
+#callsite(autofill(loc))
 pub fn Logger::warn(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(warn, msg, fields~)
+  self.log(warn, msg, fields~, loc~)
 }
 
 ///|
 /// Writes at `error`.
+#callsite(autofill(loc))
 pub fn Logger::error(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(error, msg, fields~)
+  self.log(error, msg, fields~, loc~)
 }
 
 ///|
 /// Writes at `fatal`. It does not abort: what to do after the last line is the
 /// caller's to decide, and a library that ends the process takes that decision
 /// away.
+#callsite(autofill(loc))
 pub fn Logger::fatal(
   self : Logger,
   msg : String,
   fields~ : Array[(String, Value)] = [],
+  loc~ : SourceLoc,
 ) -> Unit {
-  self.log(fatal, msg, fields~)
+  self.log(fatal, msg, fields~, loc~)
 }

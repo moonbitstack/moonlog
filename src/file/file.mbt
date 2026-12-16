@@ -102,6 +102,105 @@ pub fn File::close(self : File) -> Unit {
 }
 
 ///|
+/// Declarative options for opening a `File` sink, resolved via `@moonknob`.
+pub(all) struct FileOptions {
+  append : Bool
+  perms : Int32
+  mkdir : Bool
+  compress : Bool
+  buffer : Int32
+}
+
+///|
+/// Default file sink options (`append=true`, `perms=0o644`, unbuffered).
+pub fn FileOptions::default() -> FileOptions {
+  { append: true, perms: 0o644, mkdir: false, compress: false, buffer: 0, }
+}
+
+///|
+/// Resolve a base `FileOptions` against flat overrides using `@moonknob` precedence.
+#callsite(autofill(loc))
+pub fn FileOptions::resolve(
+  config~ : FileOptions = FileOptions::default(),
+  append? : Bool,
+  perms? : Int32,
+  mkdir? : Bool,
+  compress? : Bool,
+  buffer? : Int32,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[FileOptions] = Ignore,
+  loc~ : SourceLoc,
+) -> FileOptions {
+  let names : Array[String] = []
+  let pick_b = fn(name : String, base_v : Bool, over : Bool?) -> Bool {
+    match over {
+      Some(v) => {
+        names.push(name)
+        match wins {
+          Extra => v
+          Base => base_v
+        }
+      }
+      None => base_v
+    }
+  }
+  let pick_i = fn(name : String, base_v : Int32, over : Int32?) -> Int32 {
+    match over {
+      Some(v) => {
+        names.push(name)
+        match wins {
+          Extra => v
+          Base => base_v
+        }
+      }
+      None => base_v
+    }
+  }
+  let merged : FileOptions = {
+    append: pick_b("append", config.append, append),
+    perms: pick_i("perms", config.perms, perms),
+    mkdir: pick_b("mkdir", config.mkdir, mkdir),
+    compress: pick_b("compress", config.compress, compress),
+    buffer: pick_i("buffer", config.buffer, buffer),
+  }
+  clash.settle(
+    config,
+    merged,
+    names,
+    "FileOptions::resolve: config and arguments",
+    loc~,
+  )
+}
+
+///|
+/// Open a `File` sink, pass it to `f`, and flush/close it via `defer` even if `f` raises.
+#callsite(autofill(loc))
+pub fn[R] with_file(
+  path~ : String,
+  options~ : FileOptions = FileOptions::default(),
+  rotation~ : Rotation = Rotation::new(),
+  limits~ : Limits = Limits::new(),
+  clock~ : () -> Int64 = fn() { @env.now().reinterpret_as_int64() * 1_000_000L },
+  f : (File) -> R raise,
+  loc~ : SourceLoc,
+) -> R raise {
+  ignore(loc)
+  let file = File::new(
+    path~,
+    append=options.append,
+    perms=options.perms,
+    mkdir=options.mkdir,
+    rotation~,
+    limits~,
+    compress=options.compress,
+    buffer=options.buffer,
+    clock~,
+  )
+  defer file.close()
+  f(file)
+}
+
+///|
 /// Writes what the buffer holds.
 pub fn File::flush(self : File) -> Result[Unit, String] {
   if self.held.is_empty() {

@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <img src="assets/logo.svg" alt="" width="22" height="22" style="align-self:center;flex:none">
           <span>moonlog</span>
-          <span class="ver">0.5.2</span>
+          <span class="ver">0.5.3</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -1094,7 +1094,7 @@
           <p class="what">The same logger with <code>key</code> bound, so every line it writes carries it.</p>
         </div>
         <div class="entry" data-api-entry="Logger::debug debug writes at  debug  ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::debug</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::debug</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>debug</code>.</p>
         </div>
         <div class="entry" data-api-entry="Logger::enabled enabled whether a message at  level  would be written   worth asking before assembling a message that costs something  a logger cannot skip work its caller has already done ">
@@ -1102,11 +1102,11 @@
           <p class="what">Whether a message at <code>level</code> would be written.  Worth asking before assembling a message that costs something: a logger cannot skip work its caller has already done.</p>
         </div>
         <div class="entry" data-api-entry="Logger::error error writes at  error  ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::error</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::error</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>error</code>.</p>
         </div>
         <div class="entry" data-api-entry="Logger::fatal fatal writes at  fatal   it does not abort  what to do after the last line is the caller s to decide  and a library that ends the process takes that decision away ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::fatal</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::fatal</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>fatal</code>. It does not abort: what to do after the last line is the caller's to decide, and a library that ends the process takes that decision away.</p>
         </div>
         <div class="entry" data-api-entry="Logger::hub hub the hub this logger writes to ">
@@ -1114,11 +1114,11 @@
           <p class="what">The hub this logger writes to.</p>
         </div>
         <div class="entry" data-api-entry="Logger::info info writes at  info  ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::info</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::info</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>info</code>.</p>
         </div>
         <div class="entry" data-api-entry="Logger::log log writes a message  with fields if there are any ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::log</span><span class="rest">(Self, Level, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::log</span><span class="rest">(Self, Level, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes a message, with fields if there are any.</p>
         </div>
         <div class="entry" data-api-entry="Logger::new new a logger writing to  hub  under  target  ">
@@ -1130,7 +1130,7 @@
           <p class="what">The target it writes under.</p>
         </div>
         <div class="entry" data-api-entry="Logger::trace trace writes at  trace  ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::trace</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::trace</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>trace</code>.</p>
         </div>
         <div class="entry" data-api-entry="Logger::under under the same logger under another target  which is what a submodule is ">
@@ -1138,7 +1138,7 @@
           <p class="what">The same logger under another target, which is what a submodule is.</p>
         </div>
         <div class="entry" data-api-entry="Logger::warn warn writes at  warn  ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::warn</span><span class="rest">(Self, String, fields? : Array[(String, Value)]) -&gt; Unit</span></div>
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::warn</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; Unit</span></div>
           <p class="what">Writes at <code>warn</code>.</p>
         </div>
         <div class="entry" data-api-entry="Logger::with_duration with_duration the same logger with  duration  bound in milliseconds ">
@@ -1375,6 +1375,18 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::written</span><span class="rest">(Self) -&gt; Int64</span></div>
           <p class="what">How many bytes the current file holds.</p>
         </div>
+        <div class="entry" data-api-entry="FileOptions FileOptions declarative options for opening a  file  sink  resolved via   moonknob  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">FileOptions</span><span class="rest">append : Bool, perms : Int32, mkdir : Bool, compress : Bool, buffer : Int32</span></div>
+          <p class="what">Declarative options for opening a <code>File</code> sink, resolved via <code>@moonknob</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="FileOptions::default default default file sink options   append true    perms 0o644   unbuffered  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">FileOptions::default</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Default file sink options (<code>append=true</code>, <code>perms=0o644</code>, unbuffered).</p>
+        </div>
+        <div class="entry" data-api-entry="FileOptions::resolve resolve resolve a base  fileoptions  against flat overrides using   moonknob  precedence ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">FileOptions::resolve</span><span class="rest">(config? : Self, append? : Bool, perms? : Int32, mkdir? : Bool, compress? : Bool, buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
+          <p class="what">Resolve a base <code>FileOptions</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+        </div>
         <div class="entry" data-api-entry="Limits Limits what becomes of the files rotation leaves behind   all three are ceilings  zero keeps everything   max_age  and  max_total  are only applied to segments  never to the file being written ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Limits</span><span class="rest">keep : Int32, max_age : Int64, max_total : Int64</span></div>
           <p class="what">What becomes of the files rotation leaves behind.  All three are ceilings: zero keeps everything. <code>max_age</code> and <code>max_total</code> are only applied to segments, never to the file being written.</p>
@@ -1410,6 +1422,10 @@
         <div class="entry" data-api-entry="Rotation::size size the same rotation  with a size limit ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Rotation::size</span><span class="rest">(Self, Int64) -&gt; Self</span></div>
           <p class="what">The same rotation, with a size limit.</p>
+        </div>
+        <div class="entry" data-api-entry="with_file with_file open a  file  sink  pass it to  f   and flush close it via  defer  even if  f  raises ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">with_file</span><span class="rest">(path~ : String, options? : FileOptions, rotation? : Rotation, limits? : Limits, clock? : () -&gt; Int64, (File) -&gt; R raise, loc~ : SourceLoc) -&gt; R raise</span></div>
+          <p class="what">Open a <code>File</code> sink, pass it to <code>f</code>, and flush/close it via <code>defer</code> even if <code>f</code> raises.</p>
         </div>
 
         <h2 id="loki" data-api-group>moonlog/loki</h2>
@@ -1897,7 +1913,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.5.2 · Apache-2.0</span>
+        <span>moonlog 0.5.3 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

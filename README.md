@@ -436,6 +436,10 @@ writer you set directly.
 moon run src/examples/01-tour
 ```
 
+## Conformance
+
+Level ordering and batching invariants are formally proved with `moon prove src/laws` in the parallel `conformance` CI job, alongside live Loki and Mailpit integration verification.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
