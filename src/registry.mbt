@@ -6,10 +6,7 @@
 struct Registry {
   sinks : Map[String, (Map[String, Value]) -> &Sink raise Refused]
   layouts : Map[String, (Map[String, Value]) -> &Layout raise Refused]
-  processors : Map[
-    String,
-    (Map[String, Value]) -> &Processor raise Refused,
-  ]
+  processors : Map[String, (Map[String, Value]) -> &Processor raise Refused]
   levels : Map[String, Level]
 }
 
