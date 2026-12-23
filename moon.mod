@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog"
 
-version = "0.5.4"
+version = "0.6.0"
 
 source = "src"
 
@@ -26,21 +26,23 @@ keywords = [
   "smtp",
   "stdout",
   "serilog",
-  "moonbit",
+  "slog",
+  "tracing",
+  "zap",
 ]
 
 description = "Structured logging for MoonBit."
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonzip@0.6.0",
-  "moonbitstack/moonmail@0.2.5",
-  "moonbitstack/moonfetch@0.3.2",
-  "moonbitstack/moonyaml@0.2.4",
-  "moonbitstack/moontoml@0.2.5",
+  "moonbitstack/moonzip@0.7.0",
+  "moonbitstack/moonmail@0.3.0",
+  "moonbitstack/moonfetch@0.4.0",
+  "moonbitstack/moonyaml@0.3.0",
+  "moonbitstack/moontoml@0.3.0",
   "moonbitstack/moonknob@0.3.1",
-  "moonbitstack/moonjson@0.5.5",
-  "moonbitstack/moonbase@0.6.0",
-  "moonbitstack/moontls@0.10.9",
-  "moonbitstack/moondate@0.2.3",
+  "moonbitstack/moonjson@0.6.0",
+  "moonbitstack/moonbase@0.7.0",
+  "moonbitstack/moontls@0.11.0",
+  "moonbitstack/moondate@0.3.0",
 }

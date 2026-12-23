@@ -35,7 +35,7 @@ PACKAGES = [
     ("global", "moonlog/global", "The process-wide hub", SRC / "global"),
 ]
 DECL = re.compile(
-    r"^pub(?:\((?:all|open)\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
+    r"^(?:pub(?:\((?:all|open)\))?\s+)?(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
     r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
 BOILERPLATE = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|compare|ge|gt|le|lt|op_\w+)\(")
@@ -99,6 +99,10 @@ def items(mbti):
                 block[2].append(line.strip())
             continue
         if line.startswith("#") or BOILERPLATE.search(line):
+            continue
+        m = re.match(r"type\s+(\w+)", line)
+        if m:
+            out.append(("type", m.group(1), "", None))
             continue
         m = re.match(r"pub(?:\((?:all|open)\))?\s+(struct|enum|suberror|trait)\s+(\w+)", line)
         if m:

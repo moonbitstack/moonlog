@@ -3,14 +3,14 @@
 
 ///|
 /// Registry of user-defined sinks, layouts, processors and custom levels.
-pub struct Registry {
-  priv sinks : Map[String, (Map[String, Value]) -> &Sink raise Refused]
-  priv layouts : Map[String, (Map[String, Value]) -> &Layout raise Refused]
-  priv processors : Map[
+struct Registry {
+  sinks : Map[String, (Map[String, Value]) -> &Sink raise Refused]
+  layouts : Map[String, (Map[String, Value]) -> &Layout raise Refused]
+  processors : Map[
     String,
     (Map[String, Value]) -> &Processor raise Refused,
   ]
-  priv levels : Map[String, Level]
+  levels : Map[String, Level]
 }
 
 ///|
