@@ -28,6 +28,7 @@ GROUPS = [
 ]
 PACKAGES = [
     ("stdio", "moonlog/stdio", "A console on standard output, standard error, or both", SRC / "stdio"),
+    ("uart", "moonlog/uart", "A serial port sink for embedded and bare-metal targets", SRC / "uart"),
     ("file", "moonlog/file", "A file that rotates itself", SRC / "file"),
     ("loki", "moonlog/loki", "Entries pushed to Loki", SRC / "loki"),
     ("mail", "moonlog/mail", "Records mailed as one letter", SRC / "mail"),

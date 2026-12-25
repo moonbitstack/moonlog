@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog"
 
-version = "0.6.1"
+version = "0.7.0"
 
 source = "src"
 
@@ -44,5 +44,5 @@ import {
   "moonbitstack/moonjson@0.6.1",
   "moonbitstack/moonbase@0.7.0",
   "moonbitstack/moontls@0.11.1",
-  "moonbitstack/moondate@0.3.0",
+  "moonbitstack/moondate@0.4.0",
 }

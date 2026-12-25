@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <img src="assets/logo.svg" alt="" width="22" height="22" style="align-self:center;flex:none">
           <span>moonlog</span>
-          <span class="ver">0.6.1</span>
+          <span class="ver">0.7.0</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -70,6 +70,7 @@
         <a href="#profiles">Profiles</a>
         <div class="group">Subpackages & Drivers</div>
         <a href="#stdio">moonlog/stdio</a>
+        <a href="#uart">moonlog/uart</a>
         <a href="#file">moonlog/file</a>
         <a href="#loki">moonlog/loki</a>
         <a href="#mail">moonlog/mail</a>
@@ -1336,6 +1337,58 @@
           <p class="what">Whether a slot writing to <code>stream</code> should carry escapes.  <code>Auto</code> asks for both streams, so a run whose log is piped into a file gets plain lines even though its failures still reach the terminal.</p>
         </div>
 
+        <h2 id="uart" data-api-group>moonlog/uart</h2>
+        <p class="note">A serial port sink for embedded and bare-metal targets.</p>
+
+        <div class="entry" data-api-entry="LineEnding LineEnding line termination sequence appended after each formatted log record  implements  show  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">LineEnding</span><span class="rest">Lf · CrLf</span></div>
+          <p class="what">Line termination sequence appended after each formatted log record. Implements <code>Show</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort LoopbackPort deterministic in memory loopback uart port for testing bare metal sinks  framing limits  and circuit breaker failover across all four targets  implements  uartport  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">LoopbackPort</span><span class="rest">buf : @buffer.Buffer, mut writes : Int32, mut flushes : Int32, fail_after : Int32</span></div>
+          <p class="what">Deterministic in-memory loopback UART port for testing bare-metal sinks, framing limits, and circuit-breaker failover across all four targets. Implements <code>UartPort</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort::bytes bytes all raw bytes transmitted to this loopback port so far ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">LoopbackPort::bytes</span><span class="rest">(Self) -&gt; Bytes</span></div>
+          <p class="what">All raw bytes transmitted to this loopback port so far.</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort::clear clear reset captured bytes and counters ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">LoopbackPort::clear</span><span class="rest">(Self) -&gt; Unit</span></div>
+          <p class="what">Reset captured bytes and counters.</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort::flushes flushes number of  flush  calls received by this port ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">LoopbackPort::flushes</span><span class="rest">(Self) -&gt; Int32</span></div>
+          <p class="what">Number of <code>flush</code> calls received by this port.</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort::lines lines decoded utf 8 lines transmitted to this loopback port  splitting on   n  and stripping trailing   r   ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">LoopbackPort::lines</span><span class="rest">(Self) -&gt; Array[String]</span></div>
+          <p class="what">Decoded UTF-8 lines transmitted to this loopback port (splitting on <code>\n</code> and stripping trailing <code>\r</code>).</p>
+        </div>
+        <div class="entry" data-api-entry="LoopbackPort::new new create a loopback uart port  when  fail_after    0   writes past that count fail with  err  tx_fifo_full    ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">LoopbackPort::new</span><span class="rest">(fail_after? : Int32) -&gt; Self</span></div>
+          <p class="what">Create a loopback UART port. When <code>fail_after &gt;= 0</code>, writes past that count fail with <code>Err("tx_fifo_full")</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="UartPort UartPort hardware agnostic serial uart byte port contract for embedded and bare metal logging targets  implement  write_bytes  for your microcontroller peripheral or ring buffer and hand the port to  uartsink  new  ">
+          <div class="sig"><span class="kind ty">trait</span><span class="name">UartPort</span><span class="rest">fn write_bytes(Self, BytesView) -&gt; Result[Unit, String], fn flush(Self) -&gt; Result[Unit, String] = _</span></div>
+          <p class="what">Hardware-agnostic serial UART byte port contract for embedded and bare-metal logging targets. Implement <code>write_bytes</code> for your microcontroller peripheral or ring buffer and hand the port to <code>UartSink::new</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="UartSink UartSink structured log sink writing utf 8 framed lines over any  uartport  with optional  max_frame  truncation for fixed size tx fifos  implements  sink  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">UartSink</span><span class="rest">port : &amp;UartPort, ending : LineEnding, max_frame : Int32</span></div>
+          <p class="what">Structured log sink writing UTF-8 framed lines over any <code>UartPort</code> with optional <code>max_frame</code> truncation for fixed-size TX FIFOs. Implements <code>Sink</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="UartSink::flush flush flush the underlying uart port ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">UartSink::flush</span><span class="rest">(Self) -&gt; Result[Unit, String]</span></div>
+          <p class="what">Flush the underlying UART port.</p>
+        </div>
+        <div class="entry" data-api-entry="UartSink::new new create a uart sink over  port    ending  defaults to  crlf  for serial consoles   max_frame   0  caps each transmitted byte frame  including the line terminator  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">UartSink::new</span><span class="rest">(&amp;UartPort, ending? : LineEnding, max_frame? : Int32) -&gt; Self</span></div>
+          <p class="what">Create a UART sink over <code>port</code>. <code>ending</code> defaults to <code>CrLf</code> for serial consoles; <code>max_frame &gt; 0</code> caps each transmitted byte frame (including the line terminator).</p>
+        </div>
+        <div class="entry" data-api-entry="register_uart register_uart register the   uart   sink kind on  registry  bound to  port   reading optional   ending      lf       crlf    and   max_frame   keys from config ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">register_uart</span><span class="rest">(@moonlog.Registry, &amp;UartPort) -&gt; Unit</span></div>
+          <p class="what">Register the <code>"uart"</code> sink kind on <code>registry</code> bound to <code>port</code>, reading optional <code>"ending"</code> (<code>"lf"</code> | <code>"crlf"</code>) and <code>"max_frame"</code> keys from config.</p>
+        </div>
+
         <h2 id="file" data-api-group>moonlog/file</h2>
         <p class="note">A file that rotates itself.</p>
 
@@ -1929,7 +1982,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.6.1 · Apache-2.0</span>
+        <span>moonlog 0.7.0 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

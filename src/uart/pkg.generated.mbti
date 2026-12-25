@@ -1,0 +1,56 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonlog/uart"
+
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitstack/moonlog",
+}
+
+// Values
+pub fn register_uart(@moonlog.Registry, &UartPort) -> Unit
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum LineEnding {
+  Lf
+  CrLf
+}
+pub fn LineEnding::equal(Self, Self) -> Bool
+pub fn LineEnding::not_equal(Self, Self) -> Bool
+pub fn LineEnding::output(Self, &Logger) -> Unit
+pub fn LineEnding::to_repr(Self) -> @debug.Repr
+pub fn LineEnding::to_string(Self) -> String
+pub impl Show for LineEnding
+
+pub struct LoopbackPort {
+  buf : @buffer.Buffer
+  mut writes : Int32
+  mut flushes : Int32
+  fail_after : Int32
+}
+pub fn LoopbackPort::bytes(Self) -> Bytes
+pub fn LoopbackPort::clear(Self) -> Unit
+pub fn LoopbackPort::flushes(Self) -> Int32
+pub fn LoopbackPort::lines(Self) -> Array[String]
+pub fn LoopbackPort::new(fail_after? : Int32) -> Self
+pub impl UartPort for LoopbackPort
+
+pub struct UartSink {
+  port : &UartPort
+  ending : LineEnding
+  max_frame : Int32
+}
+pub fn UartSink::flush(Self) -> Result[Unit, String]
+pub fn UartSink::new(&UartPort, ending? : LineEnding, max_frame? : Int32) -> Self
+pub impl @moonlog.Sink for UartSink
+
+// Type aliases
+
+// Traits
+pub(open) trait UartPort {
+  fn write_bytes(Self, BytesView) -> Result[Unit, String]
+  fn flush(Self) -> Result[Unit, String] = _
+}
