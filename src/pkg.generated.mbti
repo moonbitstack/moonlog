@@ -6,9 +6,12 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
+  "moonbitstack/moonknob",
 }
 
 // Values
+pub fn attrs_to_fields(Array[Attr]) -> Array[(String, Value)]
+
 pub let batch_default : Int32
 
 pub fn built_in() -> Array[Level]
@@ -22,6 +25,8 @@ pub let fatal : Level
 pub let info : Level
 
 pub let longest_probe : Int64
+
+pub fn luhn_valid(StringView) -> Bool
 
 pub let probe_default : Int64
 
@@ -44,6 +49,23 @@ pub(all) suberror Refused {
 pub fn Refused::to_text(Self) -> String
 
 // Types and methods
+pub(all) struct Attr {
+  key : String
+  value : Value
+}
+pub fn[T : ToLogValue] Attr::any(String, T) -> Self
+pub fn Attr::bool(String, Bool) -> Self
+pub fn Attr::dur_ms(String, Int64) -> Self
+pub fn Attr::dur_ns(String, Int64) -> Self
+pub fn Attr::err(String, String, causes? : Array[String]) -> Self
+pub fn Attr::float(String, Double) -> Self
+pub fn Attr::group(String, Array[Self]) -> Self
+pub fn Attr::int(String, Int32) -> Self
+pub fn Attr::list(String, Array[Value]) -> Self
+pub fn Attr::long(String, Int64) -> Self
+pub fn Attr::pair(Self) -> (String, Value)
+pub fn Attr::str(String, StringView) -> Self
+
 pub struct Breaker {
   probe : Int64
   mut health : Health
@@ -226,6 +248,8 @@ pub struct Hub {
   layout : &Layout
   clock : () -> Int64
   mut seq : Int64
+  mut span_seq : Int64
+  span_subs : Array[&SpanSubscriber]
   mut inside : Bool
   mut writing : Int32
   mut suppressed : Int64
@@ -236,6 +260,7 @@ pub fn Hub::dispatch(Self, Record) -> Unit
 pub fn Hub::enabled(Self, Level) -> Bool
 pub fn Hub::filter(Self) -> Filter
 pub fn Hub::flush(Self) -> Unit
+pub fn Hub::from_options(HubOptions) -> Self
 pub fn Hub::identity(Self) -> Identity
 pub fn Hub::logger(Self, String) -> Logger
 pub fn Hub::logs(Self) -> Array[String]
@@ -250,9 +275,20 @@ pub fn Hub::set_filter(Self, Filter) -> Unit
 pub fn Hub::set_level(Self, Level) -> Unit
 pub fn Hub::slots(Self) -> Array[Slot]
 pub fn Hub::status(Self) -> Array[Status]
+pub fn Hub::subscribe_span(Self, &SpanSubscriber) -> Unit
 pub fn Hub::suppressed(Self) -> Int64
 pub fn Hub::write(Self, Level, String, String, fields? : Array[(String, Value)]) -> Unit
 pub impl Desk for Hub
+
+pub(all) struct HubOptions {
+  identity : Identity
+  profile : Profile
+  clock : () -> Int64
+  filter : Filter?
+}
+pub fn HubOptions::default() -> Self
+#callsite(autofill(loc))
+pub fn HubOptions::resolve(config? : Self, identity? : Identity, profile? : Profile, clock? : () -> Int64, filter? : Filter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 pub(all) struct Identity {
   app : String
@@ -389,7 +425,11 @@ pub fn Logger::hub(Self) -> Hub
 pub fn Logger::info(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 #callsite(autofill(loc))
 pub fn Logger::log(Self, Level, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
+#callsite(autofill(loc))
+pub fn Logger::log_attrs(Self, Level, String, Array[Attr], loc~ : SourceLoc) -> Unit
 pub fn Logger::new(Hub, String) -> Self
+#callsite(autofill(loc))
+pub fn Logger::span(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> (Self, Span)
 pub fn Logger::target(Self) -> String
 #callsite(autofill(loc))
 pub fn Logger::trace(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
@@ -398,6 +438,11 @@ pub fn Logger::under(Self, String) -> Self
 pub fn Logger::warn(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -> Unit
 pub fn Logger::with_duration(Self, Int64) -> Self
 pub fn Logger::with_fields(Self, Array[(String, Value)]) -> Self
+#callsite(autofill(loc))
+pub fn[R] Logger::with_span(Self, String, fields? : Array[(String, Value)], (Self) -> R raise, loc~ : SourceLoc) -> R raise
+#callsite(autofill(loc))
+pub async fn[R] Logger::with_span_async(Self, String, fields? : Array[(String, Value)], async (Self) -> R, loc~ : SourceLoc) -> R
+pub fn Logger::with_trace(Self, TraceCtx) -> Self
 
 pub struct Memory {
   size : Int32
@@ -416,6 +461,21 @@ pub(all) enum OnFail {
   Ignore
   Alarm(&Alarm)
 }
+
+pub(all) struct OtelLogRecord {
+  timestamp_ns : Int64
+  observed_timestamp_ns : Int64
+  severity_number : Int32
+  severity_text : String
+  body : Value
+  attributes : Array[(String, Value)]
+  resource : Array[(String, Value)]
+  scope : String
+  trace_id : String?
+  span_id : String?
+  flags : Int32
+}
+pub fn OtelLogRecord::to_record(Self) -> Record
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Outcome {
@@ -485,6 +545,8 @@ pub(all) struct Queue {
 pub fn Queue::batch(Self, Int32) -> Self
 pub fn Queue::full(Self, Full) -> Self
 pub fn Queue::new(size~ : Int32) -> Self
+#callsite(autofill(loc))
+pub fn Queue::resolve(config? : Self, size? : Int32, batch? : Int32, wait? : Int64, full? : Full, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Queue::wait(Self, Int64) -> Self
 
 pub(all) struct Record {
@@ -502,6 +564,7 @@ pub(all) struct Record {
 pub fn Record::at(Self, Level) -> Self
 pub fn Record::copy(Self) -> Self
 pub fn Record::field(Self, String) -> Value?
+pub fn Record::from_otel(OtelLogRecord) -> Self
 pub fn Record::has(Self, String) -> Bool
 pub fn Record::located(Self, String, line? : Int32) -> Self
 pub fn Record::numbered(Self, Int64) -> Self
@@ -513,6 +576,7 @@ pub fn Record::sets(Self, Array[(String, Value)]) -> Self
 pub fn Record::stamped(Self, Int64) -> Self
 pub fn Record::tag(Self, String) -> Self
 pub fn Record::tagged(Self, String) -> Bool
+pub fn Record::to_otel(Self, identity? : Identity, scope? : String) -> OtelLogRecord
 pub fn Record::unset(Self, String) -> Self
 
 pub struct Redact {
@@ -520,12 +584,15 @@ pub struct Redact {
   paths : Array[Array[String]]
   patterns : Array[@string.Regex]
   mut mask : String
+  mut check_luhn : Bool
 }
 pub fn Redact::key(Self, String) -> Self
 pub fn Redact::mask(Self, String) -> Self
 pub fn Redact::new() -> Self
 pub fn Redact::path(Self, String) -> Self
 pub fn Redact::pattern(Self, StringView) -> Self raise Refused
+pub fn Redact::preset_pii() -> Self
+pub fn Redact::preset_secrets() -> Self
 pub fn Redact::process(Self, Record, Env) -> Record?
 pub impl Processor for Redact
 
@@ -633,6 +700,19 @@ pub fn Slot::queue(Self, Queue) -> Self
 pub fn Slot::retries(Self, Int32) -> Self
 pub fn Slot::status(Self) -> Status
 
+pub(all) struct Span {
+  name : String
+  span_id : String
+  parent_id : String?
+  trace_id : String?
+  fields : Array[(String, Value)]
+  start_ns : Int64
+  mut end_ns : Int64
+  mut duration_ns : Int64
+}
+pub fn Span::close(Self, Int64) -> Unit
+pub fn Span::new(String, String, Int64, parent_id? : String, trace_id? : String, fields? : Array[(String, Value)]) -> Self
+
 pub(all) struct Status {
   name : String
   kind : String
@@ -655,6 +735,25 @@ pub fn Stream::name(Self) -> StringView
 pub fn Stream::not_equal(Self, Self) -> Bool
 pub fn Stream::parse(StringView) -> Self raise Refused
 pub fn Stream::to_repr(Self) -> @debug.Repr
+
+pub struct TailSampler {
+  trigger : Level
+  max_per_trace : Int32
+  max_traces : Int32
+  slow_ns : Int64
+  buffers : Map[String, Array[Record]]
+  order : Array[String]
+  released : Map[String, Bool]
+  mut emitted : Array[Record]
+  mut dropped_traces : Int64
+}
+pub fn TailSampler::buffered_count(Self) -> Int32
+pub fn TailSampler::drain_flushed(Self) -> Array[Record]
+pub fn TailSampler::dropped_traces(Self) -> Int64
+pub fn TailSampler::finish_trace(Self, String) -> Unit
+pub fn TailSampler::new(trigger? : Level, max_per_trace? : Int32, max_traces? : Int32, slow_ns? : Int64) -> Self
+pub fn TailSampler::process(Self, Record, Env) -> Record?
+pub impl Processor for TailSampler
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Tell {
@@ -681,6 +780,22 @@ pub fn Tiers::with_fallback(Self, Fallback) -> Self
 pub fn Tiers::with_remind(Self, Int64) -> Self
 pub impl Alarm for Tiers
 
+#derive(Eq, @debug.Debug)
+pub(all) struct TraceCtx {
+  trace_id : String
+  span_id : String
+  trace_flags : Int32
+}
+pub fn TraceCtx::child(Self, String) -> Self raise Refused
+pub fn TraceCtx::equal(Self, Self) -> Bool
+pub fn TraceCtx::is_valid(Self) -> Bool
+pub fn TraceCtx::new(String, String, trace_flags? : Int32) -> Self raise Refused
+pub fn TraceCtx::not_equal(Self, Self) -> Bool
+pub fn TraceCtx::parse_traceparent(StringView) -> Self raise Refused
+pub fn TraceCtx::sampled(Self) -> Bool
+pub fn TraceCtx::to_repr(Self) -> @debug.Repr
+pub fn TraceCtx::to_traceparent(Self) -> String
+
 #derive(@debug.Debug)
 pub(all) enum Value {
   Null
@@ -704,9 +819,11 @@ pub fn Value::of_map(Array[(String, Self)]) -> Self
 pub fn Value::of_null() -> Self
 pub fn Value::of_other(String) -> Self
 pub fn Value::of_str(StringView) -> Self
+pub fn Value::to_log_value(Self) -> Self
 pub fn Value::to_repr(Self) -> @debug.Repr
 pub fn Value::to_text(Self) -> String
 pub fn Value::write_json(Self, StringBuilder) -> Unit
+pub impl ToLogValue for Value
 
 // Type aliases
 
@@ -734,3 +851,17 @@ pub(open) trait Processor {
 pub(open) trait Sink {
   fn write(Self, Entry) -> Result[Unit, String]
 }
+
+pub(open) trait SpanSubscriber {
+  fn on_enter(Self, Span) -> Unit
+  fn on_exit(Self, Span) -> Unit
+}
+
+pub(open) trait ToLogValue {
+  fn to_log_value(Self) -> Value
+}
+pub impl ToLogValue for Bool
+pub impl ToLogValue for Int32
+pub impl ToLogValue for Int64
+pub impl ToLogValue for Double
+pub impl ToLogValue for String

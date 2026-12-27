@@ -14,15 +14,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 GROUPS = [
     ("levels", "Levels", ["level", "colour"]),
-    ("values", "Values and records", ["value", "record"]),
+    ("values", "Values and records", ["value", "record", "attr"]),
     ("errors", "Errors", ["error"]),
     ("filters", "Filters", ["filter"]),
-    ("steps", "Steps", ["processor"]),
-    ("layouts", "Layouts", ["layout", "pattern", "json", "text", "time"]),
+    ("steps", "Steps", ["processor", "protect", "tail"]),
+    ("layouts", "Layouts", ["layout", "pattern", "json", "schema", "text", "time"]),
     ("sinks", "Sinks", ["sink"]),
-    ("slots", "Slots and health", ["slot", "breaker"]),
+    ("slots", "Slots and health", ["slot", "queue", "breaker"]),
     ("alarms", "Alarms", ["alarm"]),
-    ("hub", "Hub and logger", ["hub", "logger", "scene"]),
+    ("hub", "Hub and logger", ["hub", "logger", "scene", "span"]),
     ("registry", "Registry", ["registry"]),
     ("profiles", "Profiles", ["profile"]),
 ]

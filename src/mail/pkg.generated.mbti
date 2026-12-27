@@ -3,6 +3,7 @@ package "moonbitstack/moonlog/mail"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonlog",
   "moonbitstack/moonmail",
   "moonbitstack/moontls/tls",
@@ -55,6 +56,17 @@ pub fn Mail::text_for(Self, Array[Held]) -> String
 pub fn Mail::window(Self) -> Int64
 pub fn Mail::write(Self, @moonlog.Entry) -> Result[Unit, String]
 pub impl @moonlog.Sink for Mail
+
+pub(all) struct MailOptions {
+  subject : String
+  level : @moonlog.Level
+  window : Int64
+  at_most : Int32
+  capacity : Int32
+}
+pub fn MailOptions::default() -> Self
+#callsite(autofill(loc))
+pub fn MailOptions::resolve(config? : Self, subject? : String, level? : @moonlog.Level, window? : Int64, at_most? : Int32, capacity? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Security {

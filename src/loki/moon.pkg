@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonlog",
+  "moonbitstack/moonknob",
   "moonbitlang/core/debug",
   "moonbitstack/moonfetch",
   "moonbitstack/moonbase/base64",
@@ -22,6 +23,7 @@ options(
     "loki.mbt": [ "native", "wasm" ],
     "loki_wbtest.mbt": [ "native", "wasm" ],
     "paused_wbtest.mbt": [ "native", "wasm" ],
+    "options_test.mbt": [ "native", "wasm" ],
   },
 )
 

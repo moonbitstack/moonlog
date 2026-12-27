@@ -26,278 +26,6 @@ pub(open) trait Processor {
 }
 
 ///|
-/// Masks fields by name at any depth or at a dotted path, and parts of the
-/// message that match a pattern.
-pub struct Redact {
-  keys : Array[String]
-  paths : Array[Array[String]]
-  patterns : Array[@string.Regex]
-  mut mask : String
-}
-
-///|
-/// A step that masks nothing yet.
-pub fn Redact::new() -> Redact {
-  { keys: [], paths: [], patterns: [], mask: "***", }
-}
-
-///|
-/// Masks these names wherever they appear.
-pub fn Redact::key(self : Redact, key : String) -> Redact {
-  self.keys.push(key)
-  self
-}
-
-///|
-/// Masks the field at a dotted path, such as `req.headers.authorization`.
-pub fn Redact::path(self : Redact, path : String) -> Redact {
-  self.paths.push(path.split(".").map(fn(part) { part.to_owned() }).collect())
-  self
-}
-
-///|
-/// Replaces whatever matches in the message.
-pub fn Redact::pattern(
-  self : Redact,
-  pattern : StringView,
-) -> Redact raise Refused {
-  self.patterns.push(
-    @string.Regex::Regex(pattern) catch {
-      _ => raise refuse(0, pattern.to_owned(), "a regular expression")
-    },
-  )
-  self
-}
-
-///|
-/// What a masked value becomes; `***` unless set.
-pub fn Redact::mask(self : Redact, mask : String) -> Redact {
-  self.mask = mask
-  self
-}
-
-///|
-pub impl Processor for Redact with fn process(self, record, _env) {
-  let mut masked = false
-  for (name, value) in record.fields {
-    if self.hits(name, value, [name]) {
-      masked = true
-      break
-    }
-  }
-  let text = match self.patterns_at(record.msg) {
-    Some(replaced) => {
-      masked = true
-      replaced
-    }
-    None => record.msg
-  }
-  if !masked {
-    return Some(record)
-  }
-  let out = record.say(text)
-  for i, (name, value) in out.fields {
-    out.fields[i] = (name, self.scrub(value, [name]))
-  }
-  Some(out)
-}
-
-///|
-pub extend Redact with Processor::{process}
-
-///|
-/// Whether `value` under `path` is to be masked, at this level or below.
-fn Redact::hits(
-  self : Redact,
-  name : String,
-  value : Value,
-  path : Array[String],
-) -> Bool {
-  let _ = name
-  if self.hit_name(path) {
-    return true
-  }
-  match value {
-    Map(pairs) =>
-      for (k, v) in pairs {
-        let next = path.copy()
-        next.push(k)
-        if self.hits(k, v, next) {
-          return true
-        }
-      }
-    _ => ()
-  }
-  false
-}
-
-///|
-fn Redact::hit_name(self : Redact, path : Array[String]) -> Bool {
-  let mut hit = false
-  for key in self.keys {
-    if path[path.length() - 1] == key {
-      hit = true
-    }
-  }
-  for wanted in self.paths {
-    if same_path(wanted, path) {
-      hit = true
-    }
-  }
-  hit
-}
-
-///|
-fn same_path(a : Array[String], b : Array[String]) -> Bool {
-  if a.length() != b.length() {
-    return false
-  }
-  for i, item in a {
-    if item != b[i] {
-      return false
-    }
-  }
-  true
-}
-
-///|
-fn Redact::scrub(self : Redact, value : Value, path : Array[String]) -> Value {
-  if self.hit_name(path) {
-    return Value::of_str(self.mask)
-  }
-  match value {
-    Map(pairs) => {
-      let out : Array[(String, Value)] = []
-      for (k, v) in pairs {
-        let next = path.copy()
-        next.push(k)
-        out.push((k, self.scrub(v, next)))
-      }
-      Map(out)
-    }
-    _ => value
-  }
-}
-
-///|
-/// The message with every pattern's matches replaced, or `None` when nothing
-/// matched.
-fn Redact::patterns_at(self : Redact, msg : String) -> String? {
-  let mut text = msg
-  let mut changed = false
-  for pattern in self.patterns {
-    let next = replace_all(pattern, text, self.mask)
-    if next != text {
-      changed = true
-      text = next
-    }
-  }
-  if changed {
-    Some(text)
-  } else {
-    None
-  }
-}
-
-///|
-/// Every match of `pattern` in `text` replaced by `replacement`.
-fn replace_all(
-  pattern : @string.Regex,
-  text : String,
-  replacement : String,
-) -> String {
-  let out = StringBuilder()
-  let mut rest = text[:]
-  while pattern.execute(rest) is Some(found) {
-    let before = found.before()
-    let after = found.after()
-    out.write_string(before.to_owned())
-    out.write_string(replacement)
-    if before.length() + after.length() < rest.length() {
-      rest = after
-      continue
-    }
-    // An empty match: step over one character so the search moves on.
-    guard after.iter().head() is Some(c) else {
-      rest = ""
-      break
-    }
-    out.write_char(c)
-    rest = after.exact_view(start=c.utf16_len())
-  }
-  out.write_string(rest.to_owned())
-  out.to_string()
-}
-
-///|
-/// Escapes line breaks, tabs and other control characters, so a message cannot
-/// forge a second line.
-pub struct Sanitise {}
-
-///|
-/// The step; it has nothing to configure.
-pub fn Sanitise::new() -> Sanitise {
-  Sanitise::{ }
-}
-
-///|
-pub impl Processor for Sanitise with fn process(_self, record, _env) {
-  let mut dirty = has_control(record.msg)
-  for (_, value) in record.fields {
-    if value is Str(text) && has_control(text) {
-      dirty = true
-      break
-    }
-  }
-  if !dirty {
-    return Some(record)
-  }
-  let out = record.say(clean(record.msg))
-  for i, (name, value) in out.fields {
-    out.fields[i] = match value {
-      Str(text) => (name, Value::of_str(clean(text)))
-      other => (name, other)
-    }
-  }
-  Some(out)
-}
-
-///|
-pub extend Sanitise with Processor::{process}
-
-///|
-fn has_control(text : String) -> Bool {
-  for c in text {
-    if c.to_int() < 32 || c.to_int() == 127 {
-      return true
-    }
-  }
-  false
-}
-
-///|
-/// `\\n`, `\\r`, `\\t`, and `\\u{nnnn}` for the rest.
-fn clean(text : String) -> String {
-  let out = StringBuilder()
-  for c in text {
-    match c {
-      '\n' => out.write_string("\\n")
-      '\r' => out.write_string("\\r")
-      '\t' => out.write_string("\\t")
-      _ =>
-        if c.to_int() < 32 || c.to_int() == 127 {
-          out.write_string("\\u{")
-          out.write_string(c.to_int().to_string(radix=16).pad_start(4, '0'))
-          out.write_char('}')
-        } else {
-          out.write_char(c)
-        }
-    }
-  }
-  out.to_string()
-}
-
-///|
 /// Adds the same fields to every record.
 pub struct Fields {
   pairs : Array[(String, Value)]
@@ -564,3 +292,71 @@ pub impl Processor for Dedupe with fn process(self, record, env) {
 
 ///|
 pub extend Dedupe with Processor::{process}
+
+///|
+/// Escapes line breaks, tabs, ANSI escape sequences and other control
+/// characters, so a message cannot forge a second line or hijack a terminal.
+pub struct Sanitise {}
+
+///|
+/// The step; it has nothing to configure.
+pub fn Sanitise::new() -> Sanitise {
+  Sanitise::{ }
+}
+
+///|
+pub impl Processor for Sanitise with fn process(_self, record, _env) {
+  let mut dirty = has_control(record.msg)
+  for (_, value) in record.fields {
+    if value is Str(text) && has_control(text) {
+      dirty = true
+      break
+    }
+  }
+  if !dirty {
+    return Some(record)
+  }
+  let out = record.say(clean(record.msg))
+  for i, (name, value) in out.fields {
+    out.fields[i] = match value {
+      Str(text) => (name, Value::of_str(clean(text)))
+      other => (name, other)
+    }
+  }
+  Some(out)
+}
+
+///|
+pub extend Sanitise with Processor::{process}
+
+///|
+fn has_control(text : String) -> Bool {
+  for c in text {
+    if c.to_int() < 32 || c.to_int() == 127 {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// Escapes `\\n`, `\\r`, `\\t`, ANSI escape sequences and `\\u{nnnn}`.
+fn clean(text : String) -> String {
+  let out = StringBuilder()
+  for c in text {
+    match c {
+      '\n' => out.write_string("\\n")
+      '\r' => out.write_string("\\r")
+      '\t' => out.write_string("\\t")
+      _ =>
+        if c.to_int() < 32 || c.to_int() == 127 {
+          out.write_string("\\u{")
+          out.write_string(c.to_int().to_string(radix=16).pad_start(4, '0'))
+          out.write_char('}')
+        } else {
+          out.write_char(c)
+        }
+    }
+  }
+  out.to_string()
+}

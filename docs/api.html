@@ -33,7 +33,7 @@
         <a class="wordmark" href="index.html">
           <img src="assets/logo.svg" alt="" width="22" height="22" style="align-self:center;flex:none">
           <span>moonlog</span>
-          <span class="ver">0.7.1</span>
+          <span class="ver">0.8.0</span>
         </a>
         <nav class="site" aria-label="Main">
           <a href="index.html">Home</a>
@@ -198,6 +198,58 @@
 
         <h2 id="values" data-api-group>Values and records</h2>
 
+        <div class="entry" data-api-entry="Attr Attr strongly typed key value attribute pair for zero boilerplate structured logs ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">Attr</span><span class="rest">key : String, value : Value</span></div>
+          <p class="what">Strongly typed key-value attribute pair for zero-boilerplate structured logs.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::any any attribute converted from any type implementing  tologvalue  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::any</span><span class="rest">(String, T) -&gt; Self</span></div>
+          <p class="what">Attribute converted from any type implementing <code>ToLogValue</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::bool bool boolean attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::bool</span><span class="rest">(String, Bool) -&gt; Self</span></div>
+          <p class="what">Boolean attribute.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::dur_ms dur_ms duration attribute stored as milliseconds under  key  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::dur_ms</span><span class="rest">(String, Int64) -&gt; Self</span></div>
+          <p class="what">Duration attribute stored as milliseconds under <code>key</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::dur_ns dur_ns duration attribute stored as nanoseconds under  key  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::dur_ns</span><span class="rest">(String, Int64) -&gt; Self</span></div>
+          <p class="what">Duration attribute stored as nanoseconds under <code>key</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::err err structured error attribute with optional cause chain ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::err</span><span class="rest">(String, String, causes? : Array[String]) -&gt; Self</span></div>
+          <p class="what">Structured error attribute with optional cause chain.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::float float floating point attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::float</span><span class="rest">(String, Double) -&gt; Self</span></div>
+          <p class="what">Floating-point attribute.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::group group nested group attribute composed from child  attr  entries ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::group</span><span class="rest">(String, Array[Self]) -&gt; Self</span></div>
+          <p class="what">Nested group attribute composed from child <code>Attr</code> entries.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::int int 32 bit integer attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::int</span><span class="rest">(String, Int32) -&gt; Self</span></div>
+          <p class="what">32-bit integer attribute.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::list list list attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::list</span><span class="rest">(String, Array[Value]) -&gt; Self</span></div>
+          <p class="what">List attribute.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::long long 64 bit integer attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::long</span><span class="rest">(String, Int64) -&gt; Self</span></div>
+          <p class="what">64-bit integer attribute.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::pair pair converts an  attr  into a raw   key  value   pair ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::pair</span><span class="rest">(Self) -&gt; (String, Value)</span></div>
+          <p class="what">Converts an <code>Attr</code> into a raw <code>(key, Value)</code> pair.</p>
+        </div>
+        <div class="entry" data-api-entry="Attr::str str string attribute ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Attr::str</span><span class="rest">(String, StringView) -&gt; Self</span></div>
+          <p class="what">String attribute.</p>
+        </div>
         <div class="entry" data-api-entry="Caller Caller where in the source a record was made   every part may be unknown  a layout writes     for the ones that are  which is what a call site without debug information looks like ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Caller</span><span class="rest">module_path : String?, func : String?, file : String?, line : Int32?</span></div>
           <p class="what">Where in the source a record was made.  Every part may be unknown; a layout writes <code>?</code> for the ones that are, which is what a call site without debug information looks like.</p>
@@ -217,6 +269,10 @@
         <div class="entry" data-api-entry="Identity::of of an identity with the parts a deployment knows ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Identity::of</span><span class="rest">(app~ : String, env? : String, instance? : String, host? : String, pid? : Int32, start? : Int64, offset? : (Int64) -&gt; Int32) -&gt; Self</span></div>
           <p class="what">An identity with the parts a deployment knows.</p>
+        </div>
+        <div class="entry" data-api-entry="Logger::log_attrs log_attrs logs a message at  level  using strongly typed  attr  entries ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::log_attrs</span><span class="rest">(Self, Level, String, Array[Attr], loc~ : SourceLoc) -&gt; Unit</span></div>
+          <p class="what">Logs a message at <code>level</code> using strongly typed <code>Attr</code> entries.</p>
         </div>
         <div class="entry" data-api-entry="Record Record one log event  as every sink sees it   there is no clock in here either   time  is what was handed in  in nanoseconds since the epoch  and 0 means nobody said ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Record</span><span class="rest">mut level : Level, target : String, mut msg : String, mut fields : Array[(String, Value)], tags : Array[String], mut caller : Caller, mut thread : String?, mut spans : String?, mut time : Int64, mut seq : Int64</span></div>
@@ -282,9 +338,13 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Record::unset</span><span class="rest">(Self, String) -&gt; Self</span></div>
           <p class="what">The same record with <code>key</code> gone.</p>
         </div>
-        <div class="entry" data-api-entry="Value Value a field s value  typed   fields are carried as values rather than as text so a layout decides how they read   7  and   7   are the same three characters on a line and different things in a json document ">
+        <div class="entry" data-api-entry="ToLogValue ToLogValue open protocol for converting any domain type into a structured log  value  ">
+          <div class="sig"><span class="kind ty">trait</span><span class="name">ToLogValue</span><span class="rest">fn to_log_value(Self) -&gt; Value</span></div>
+          <p class="what">Open protocol for converting any domain type into a structured log <code>Value</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Value Value a field s value  typed   fields are carried as values rather than as text so a layout decides how they read   7  and   7   are the same three characters on a line and different things in a json document  implements  tologvalue  ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Value</span><span class="rest">Null · Bool(Bool) · Int(Int64) · Float(Double) · Str(String) · List(Array[Value]) · Map(Array[(String, Value)]) · Error(String, Array[String]) · Other(String)</span></div>
-          <p class="what">A field's value, typed.  Fields are carried as values rather than as text so a layout decides how they read: <code>7</code> and <code>"7"</code> are the same three characters on a line and different things in a JSON document.</p>
+          <p class="what">A field's value, typed.  Fields are carried as values rather than as text so a layout decides how they read: <code>7</code> and <code>"7"</code> are the same three characters on a line and different things in a JSON document. Implements <code>ToLogValue</code>.</p>
         </div>
         <div class="entry" data-api-entry="Value::encode encode the value as json ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Value::encode</span><span class="rest">(Self) -&gt; String</span></div>
@@ -330,6 +390,10 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Value::of_str</span><span class="rest">(StringView) -&gt; Self</span></div>
           <p class="what">A <code>Str</code>.</p>
         </div>
+        <div class="entry" data-api-entry="Value::to_log_value to_log_value returns the  value  unchanged ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Value::to_log_value</span><span class="rest">(Self) -&gt; Self</span></div>
+          <p class="what">Returns the <code>Value</code> unchanged.</p>
+        </div>
         <div class="entry" data-api-entry="Value::to_text to_text the text form  bare strings    a  b   for a list    k v   for a map  and an error with its causes after colons ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Value::to_text</span><span class="rest">(Self) -&gt; String</span></div>
           <p class="what">The text form: bare strings, <code>[a, b]</code> for a list, <code>{k=v}</code> for a map, and an error with its causes after colons.</p>
@@ -337,6 +401,10 @@
         <div class="entry" data-api-entry="Value::write_json write_json writes the value as json into  out  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Value::write_json</span><span class="rest">(Self, StringBuilder) -&gt; Unit</span></div>
           <p class="what">Writes the value as JSON into <code>out</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="attrs_to_fields attrs_to_fields converts a list of typed attributes into field pairs ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">attrs_to_fields</span><span class="rest">(Array[Attr]) -&gt; Array[(String, Value)]</span></div>
+          <p class="what">Converts a list of typed attributes into field pairs.</p>
         </div>
 
         <h2 id="errors" data-api-group>Errors</h2>
@@ -495,13 +563,29 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Limit::process</span><span class="rest">(Self, Record, Env) -&gt; Record?</span></div>
           <p class="what">As a <code>Processor</code>: The record, changed or as it was, or <code>None</code> to drop it.</p>
         </div>
+        <div class="entry" data-api-entry="OtelLogRecord OtelLogRecord opentelemetry logs data model v1 3  structured log record ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">OtelLogRecord</span><span class="rest">timestamp_ns : Int64, observed_timestamp_ns : Int64, severity_number : Int32, severity_text : String, body : Value, attributes : Array[(String, Value)], resource : Array[(String, Value)], scope : String, trace_id : String?, span_id : String?, flags : Int32</span></div>
+          <p class="what">OpenTelemetry Logs Data Model v1.3+ structured log record.</p>
+        </div>
+        <div class="entry" data-api-entry="OtelLogRecord::to_record to_record reconstructs a  record  from an  otellogrecord  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">OtelLogRecord::to_record</span><span class="rest">(Self) -&gt; Record</span></div>
+          <p class="what">Reconstructs a <code>Record</code> from an <code>OtelLogRecord</code>.</p>
+        </div>
         <div class="entry" data-api-entry="Processor Processor a step in a processor chain  it may change the record  or drop it   a step that only decides returns the record it was given  untouched  so the other slots still see what was written  the first step that changes anything returns a copy ">
           <div class="sig"><span class="kind ty">trait</span><span class="name">Processor</span><span class="rest">fn process(Self, Record, Env) -&gt; Record?</span></div>
           <p class="what">A step in a processor chain: it may change the record, or drop it.  A step that only decides returns the record it was given, untouched, so the other slots still see what was written. The first step that changes anything returns a copy.</p>
         </div>
-        <div class="entry" data-api-entry="Redact Redact masks fields by name at any depth or at a dotted path  and parts of the message that match a pattern  implements  processor  ">
-          <div class="sig"><span class="kind ty">type</span><span class="name">Redact</span><span class="rest">keys : Array[String], paths : Array[Array[String]], patterns : Array[@string.Regex], mut mask : String</span></div>
-          <p class="what">Masks fields by name at any depth or at a dotted path, and parts of the message that match a pattern. Implements <code>Processor</code>.</p>
+        <div class="entry" data-api-entry="Record::from_otel from_otel constructs a  record  from an  otellogrecord  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Record::from_otel</span><span class="rest">(OtelLogRecord) -&gt; Self</span></div>
+          <p class="what">Constructs a <code>Record</code> from an <code>OtelLogRecord</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Record::to_otel to_otel projects a  record  losslessly into an  otellogrecord  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Record::to_otel</span><span class="rest">(Self, identity? : Identity, scope? : String) -&gt; OtelLogRecord</span></div>
+          <p class="what">Projects a <code>Record</code> losslessly into an <code>OtelLogRecord</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Redact Redact masks fields by name at any depth or at a dotted path  and parts of the message or string values that match a pattern or built in pii secret preset  implements  processor  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">Redact</span><span class="rest">keys : Array[String], paths : Array[Array[String]], patterns : Array[@string.Regex], mut mask : String, mut check_luhn : Bool</span></div>
+          <p class="what">Masks fields by name at any depth or at a dotted path, and parts of the message or string values that match a pattern or built-in PII/secret preset. Implements <code>Processor</code>.</p>
         </div>
         <div class="entry" data-api-entry="Redact::key key masks these names wherever they appear ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::key</span><span class="rest">(Self, String) -&gt; Self</span></div>
@@ -519,9 +603,17 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::path</span><span class="rest">(Self, String) -&gt; Self</span></div>
           <p class="what">Masks the field at a dotted path, such as <code>req.headers.authorization</code>.</p>
         </div>
-        <div class="entry" data-api-entry="Redact::pattern pattern replaces whatever matches in the message ">
+        <div class="entry" data-api-entry="Redact::pattern pattern replaces whatever matches in the message or string field values ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::pattern</span><span class="rest">(Self, StringView) -&gt; Self raise Refused</span></div>
-          <p class="what">Replaces whatever matches in the message.</p>
+          <p class="what">Replaces whatever matches in the message or string field values.</p>
+        </div>
+        <div class="entry" data-api-entry="Redact::preset_pii preset_pii enables common pii masking  email  phone numbers  ipv4 ipv6 addresses  and luhn validated payment card numbers ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::preset_pii</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Enables common PII masking: email, phone numbers, IPv4/IPv6 addresses, and Luhn-validated payment card numbers.</p>
+        </div>
+        <div class="entry" data-api-entry="Redact::preset_secrets preset_secrets enables common credential and secret masking   bearer  jwt tokens  pem private key blocks  and high entropy api keys   sk     ghp_    akia   ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::preset_secrets</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Enables common credential and secret masking: <code>Bearer</code>/JWT tokens, PEM private key blocks, and high-entropy API keys (<code>sk-</code>, <code>ghp_</code>, <code>AKIA</code>).</p>
         </div>
         <div class="entry" data-api-entry="Redact::process process as a  processor   the record  changed or as it was  or  none  to drop it ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Redact::process</span><span class="rest">(Self, Record, Env) -&gt; Record?</span></div>
@@ -539,9 +631,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Sample::process</span><span class="rest">(Self, Record, Env) -&gt; Record?</span></div>
           <p class="what">As a <code>Processor</code>: The record, changed or as it was, or <code>None</code> to drop it.</p>
         </div>
-        <div class="entry" data-api-entry="Sanitise Sanitise escapes line breaks  tabs and other control characters  so a message cannot forge a second line  implements  processor  ">
+        <div class="entry" data-api-entry="Sanitise Sanitise escapes line breaks  tabs  ansi escape sequences and other control characters  so a message cannot forge a second line or hijack a terminal  implements  processor  ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Sanitise</span><span class="rest"></span></div>
-          <p class="what">Escapes line breaks, tabs and other control characters, so a message cannot forge a second line. Implements <code>Processor</code>.</p>
+          <p class="what">Escapes line breaks, tabs, ANSI escape sequences and other control characters, so a message cannot forge a second line or hijack a terminal. Implements <code>Processor</code>.</p>
         </div>
         <div class="entry" data-api-entry="Sanitise::new new the step  it has nothing to configure ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Sanitise::new</span><span class="rest">() -&gt; Self</span></div>
@@ -550,6 +642,38 @@
         <div class="entry" data-api-entry="Sanitise::process process as a  processor   the record  changed or as it was  or  none  to drop it ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Sanitise::process</span><span class="rest">(Self, Record, Env) -&gt; Record?</span></div>
           <p class="what">As a <code>Processor</code>: The record, changed or as it was, or <code>None</code> to drop it.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler TailSampler head   error slow triggered tail sampler implementing  processor    records below  trigger  sharing a  trace_id  are silently held in a bounded buffer  when a record at or above  trigger   or with  duration_ns    slow_ns   arrives for that  trace_id   the entire buffered trace is released  implements  processor  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">TailSampler</span><span class="rest">trigger : Level, max_per_trace : Int32, max_traces : Int32, slow_ns : Int64, buffers : Map[String, Array[Record]], order : Array[String], released : Map[String, Bool], mut emitted : Array[Record], mut dropped_traces : Int64</span></div>
+          <p class="what">Head + error/slow-triggered tail sampler implementing <code>Processor</code>.  Records below <code>trigger</code> sharing a <code>trace_id</code> are silently held in a bounded buffer. When a record at or above <code>trigger</code> (or with <code>duration_ns &gt;= slow_ns</code>) arrives for that <code>trace_id</code>, the entire buffered trace is released. Implements <code>Processor</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::buffered_count buffered_count number of records currently buffered across active traces ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::buffered_count</span><span class="rest">(Self) -&gt; Int32</span></div>
+          <p class="what">Number of records currently buffered across active traces.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::drain_flushed drain_flushed drains records flushed by error slow triggers since the previous call ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::drain_flushed</span><span class="rest">(Self) -&gt; Array[Record]</span></div>
+          <p class="what">Drains records flushed by error/slow triggers since the previous call.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::dropped_traces dropped_traces number of traces evicted without error trigger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::dropped_traces</span><span class="rest">(Self) -&gt; Int64</span></div>
+          <p class="what">Number of traces evicted without error trigger.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::finish_trace finish_trace ends a trace  discarding any buffered records if it never triggered ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::finish_trace</span><span class="rest">(Self, String) -&gt; Unit</span></div>
+          <p class="what">Ends a trace, discarding any buffered records if it never triggered.</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::new new creates a  tailsampler  triggering on  error   or  slow_ns  if   0  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::new</span><span class="rest">(trigger? : Level, max_per_trace? : Int32, max_traces? : Int32, slow_ns? : Int64) -&gt; Self</span></div>
+          <p class="what">Creates a <code>TailSampler</code> triggering on <code>error</code> (or <code>slow_ns</code> if &gt; 0).</p>
+        </div>
+        <div class="entry" data-api-entry="TailSampler::process process as a  processor   the record  changed or as it was  or  none  to drop it ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TailSampler::process</span><span class="rest">(Self, Record, Env) -&gt; Record?</span></div>
+          <p class="what">As a <code>Processor</code>: The record, changed or as it was, or <code>None</code> to drop it.</p>
+        </div>
+        <div class="entry" data-api-entry="luhn_valid luhn_valid whether a string of digits  with optional spaces or dashes  passes the luhn checksum used by payment card numbers ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">luhn_valid</span><span class="rest">(StringView) -&gt; Bool</span></div>
+          <p class="what">Whether a string of digits (with optional spaces or dashes) passes the Luhn checksum used by payment card numbers.</p>
         </div>
 
         <h2 id="layouts" data-api-group>Layouts</h2>
@@ -796,13 +920,29 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Health::name</span><span class="rest">(Self) -&gt; StringView</span></div>
           <p class="what">The name used in configuration, status and the shared vectors.</p>
         </div>
+        <div class="entry" data-api-entry="Hub::from_options from_options builds a  hub  from resolved  huboptions  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Hub::from_options</span><span class="rest">(HubOptions) -&gt; Self</span></div>
+          <p class="what">Builds a <code>Hub</code> from resolved <code>HubOptions</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="HubOptions HubOptions declarative options for constructing a  hub   resolved via   moonknob  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">HubOptions</span><span class="rest">identity : Identity, profile : Profile, clock : () -&gt; Int64, filter : Filter?</span></div>
+          <p class="what">Declarative options for constructing a <code>Hub</code>, resolved via <code>@moonknob</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="HubOptions::default default default  huboptions    profile  serlog   empty identity  zero clock  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">HubOptions::default</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Default <code>HubOptions</code> (<code>Profile::Serlog</code>, empty identity, zero clock).</p>
+        </div>
+        <div class="entry" data-api-entry="HubOptions::resolve resolve resolves a base  huboptions  against flat overrides using   moonknob  precedence ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">HubOptions::resolve</span><span class="rest">(config? : Self, identity? : Identity, profile? : Profile, clock? : () -&gt; Int64, filter? : Filter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
+          <p class="what">Resolves a base <code>HubOptions</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+        </div>
         <div class="entry" data-api-entry="OnFail OnFail what a slot does when its sink fails ">
           <div class="sig"><span class="kind ty">type</span><span class="name">OnFail</span><span class="rest">Panic · Ignore · Alarm(&amp;Alarm)</span></div>
           <p class="what">What a slot does when its sink fails.</p>
         </div>
-        <div class="entry" data-api-entry="Queue Queue a buffer in front of a sink  written in batches   without a runtime to hand  the buffer is drained by the hub  when it holds  batch  records  when  wait  has passed since the first one  or at  flush   that is the policy a background task would follow  with the clock still in the caller s hands ">
+        <div class="entry" data-api-entry="Queue Queue a buffer in front of a sink  written in batches   without a runtime to hand  the buffer is drained by the hub  when it holds  batch  records  when  wait  has passed since the first one  or at  flush  ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Queue</span><span class="rest">size : Int32, batch : Int32, wait : Int64, full : Full</span></div>
-          <p class="what">A buffer in front of a sink, written in batches.  Without a runtime to hand, the buffer is drained by the hub: when it holds <code>batch</code> records, when <code>wait</code> has passed since the first one, or at <code>flush</code>. That is the policy a background task would follow, with the clock still in the caller's hands.</p>
+          <p class="what">A buffer in front of a sink, written in batches.  Without a runtime to hand, the buffer is drained by the hub: when it holds <code>batch</code> records, when <code>wait</code> has passed since the first one, or at <code>flush</code>.</p>
         </div>
         <div class="entry" data-api-entry="Queue::batch batch the same queue  written  batch  records at a time ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Queue::batch</span><span class="rest">(Self, Int32) -&gt; Self</span></div>
@@ -816,17 +956,21 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Queue::new</span><span class="rest">(size~ : Int32) -&gt; Self</span></div>
           <p class="what">Holds <code>size</code> records, written <code>batch_default</code> at a time or <code>wait_default</code> after the first.</p>
         </div>
+        <div class="entry" data-api-entry="Queue::resolve resolve resolves a base  queue  against flat overrides using   moonknob  precedence ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Queue::resolve</span><span class="rest">(config? : Self, size? : Int32, batch? : Int32, wait? : Int64, full? : Full, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
+          <p class="what">Resolves a base <code>Queue</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+        </div>
         <div class="entry" data-api-entry="Queue::wait wait the same queue  flushed at most  wait  nanoseconds after its first record ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Queue::wait</span><span class="rest">(Self, Int64) -&gt; Self</span></div>
           <p class="what">The same queue, flushed at most <code>wait</code> nanoseconds after its first record.</p>
         </div>
-        <div class="entry" data-api-entry="Report Report what a delivery did  the failure it met  if any  and the phase an alarm is owed  if any  a recovery is a phase too  which is why this is not a  result  ">
+        <div class="entry" data-api-entry="Report Report what a delivery did  the failure it met  if any  and the phase an alarm is owed  if any ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Report</span><span class="rest">fault : Fault?, phase : Phase?</span></div>
-          <p class="what">What a delivery did: the failure it met, if any, and the phase an alarm is owed, if any. A recovery is a phase too, which is why this is not a <code>Result</code>.</p>
+          <p class="what">What a delivery did: the failure it met, if any, and the phase an alarm is owed, if any.</p>
         </div>
-        <div class="entry" data-api-entry="Slot Slot one sink with the settings around it  name  filter  processors  layout  colour  queue  retries  health and the policy for failure   a slot is a value an application builds and hands to a hub  nothing about it is process wide  so two hubs can hold two slots writing the same file in two formats and neither knows about the other ">
+        <div class="entry" data-api-entry="Slot Slot one sink with the settings around it  name  filter  processors  layout  colour  queue  retries  health and the policy for failure ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Slot</span><span class="rest">name : String, mut kind : String, sink : &amp;Sink, mut filter : Filter?, chain : Array[&amp;Processor], mut layout : &amp;Layout, mut layout_given : Bool, mut colour : Bool, mut alarm_only : Bool, mut on_fail : OnFail, mut queue : Queue?, mut retries : Int32, mut breaker : Breaker, mut dropped : Int64, mut suppressed : Int64, buffered : Array[Record], mut buffered_at : Int64</span></div>
-          <p class="what">One sink with the settings around it: name, filter, processors, layout, colour, queue, retries, health and the policy for failure.  A slot is a value an application builds and hands to a hub. Nothing about it is process-wide, so two hubs can hold two slots writing the same file in two formats and neither knows about the other.</p>
+          <p class="what">One sink with the settings around it: name, filter, processors, layout, colour, queue, retries, health and the policy for failure.</p>
         </div>
         <div class="entry" data-api-entry="Slot::alarm_only alarm_only keeps it off the log route  for alarms only ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Slot::alarm_only</span><span class="rest">(Self) -&gt; Self</span></div>
@@ -848,9 +992,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Slot::filter</span><span class="rest">(Self, Filter) -&gt; Self</span></div>
           <p class="what">Takes only what <code>filter</code> lets through.</p>
         </div>
-        <div class="entry" data-api-entry="Slot::kind kind names the kind of sink this is  for a status page   memory    file    loki   or whatever a sink of your own calls itself   custom  until it is said ">
+        <div class="entry" data-api-entry="Slot::kind kind names the kind of sink this is  for a status page ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Slot::kind</span><span class="rest">(Self, String) -&gt; Self</span></div>
-          <p class="what">Names the kind of sink this is, for a status page: <code>memory</code>, <code>file</code>, <code>loki</code>, or whatever a sink of your own calls itself. <code>custom</code> until it is said.</p>
+          <p class="what">Names the kind of sink this is, for a status page.</p>
         </div>
         <div class="entry" data-api-entry="Slot::layout layout lays entries out this way instead of the profile s pattern ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Slot::layout</span><span class="rest">(Self, &amp;Layout) -&gt; Self</span></div>
@@ -896,21 +1040,21 @@
           <div class="sig"><span class="kind ty">type</span><span class="name">Tell</span><span class="rest">Report · Silent · Folded</span></div>
           <p class="what">How a failure is told.</p>
         </div>
-        <div class="entry" data-api-entry="batch_default batch_default how many records a queue writes at once when nothing says otherwise   chosen here rather than taken from a case file  a thousand lines is one sensible write  and a queue that is told otherwise says so ">
+        <div class="entry" data-api-entry="batch_default batch_default how many records a queue writes at once when nothing says otherwise ">
           <div class="sig"><span class="kind fn">let</span><span class="name">batch_default</span><span class="rest">Int32</span></div>
-          <p class="what">How many records a queue writes at once when nothing says otherwise.  Chosen here rather than taken from a case file: a thousand lines is one sensible write, and a queue that is told otherwise says so.</p>
+          <p class="what">How many records a queue writes at once when nothing says otherwise.</p>
         </div>
         <div class="entry" data-api-entry="longest_probe longest_probe five minutes  the longest a failed sink waits between probes   the cap the health cases stop at  the wait doubles up to this and no further  however long the outage lasts ">
           <div class="sig"><span class="kind fn">let</span><span class="name">longest_probe</span><span class="rest">Int64</span></div>
           <p class="what">Five minutes: the longest a failed sink waits between probes.  The cap the health cases stop at: the wait doubles up to this and no further, however long the outage lasts.</p>
         </div>
-        <div class="entry" data-api-entry="probe_default probe_default five seconds  the first wait before a failed sink is probed again   the interval the health cases are written with  so a slot built with the defaults is the slot those cases describe ">
+        <div class="entry" data-api-entry="probe_default probe_default five seconds  the first wait before a failed sink is probed again ">
           <div class="sig"><span class="kind fn">let</span><span class="name">probe_default</span><span class="rest">Int64</span></div>
-          <p class="what">Five seconds: the first wait before a failed sink is probed again.  The interval the health cases are written with, so a slot built with the defaults is the slot those cases describe.</p>
+          <p class="what">Five seconds: the first wait before a failed sink is probed again.</p>
         </div>
-        <div class="entry" data-api-entry="wait_default wait_default one second  how long a queue waits for its batch to fill   chosen here  long enough to gather a burst  short enough that a quiet service still sees its last line promptly ">
+        <div class="entry" data-api-entry="wait_default wait_default one second  how long a queue waits for its batch to fill ">
           <div class="sig"><span class="kind fn">let</span><span class="name">wait_default</span><span class="rest">Int64</span></div>
-          <p class="what">One second: how long a queue waits for its batch to fill.  Chosen here: long enough to gather a burst, short enough that a quiet service still sees its last line promptly.</p>
+          <p class="what">One second: how long a queue waits for its batch to fill.</p>
         </div>
 
         <h2 id="alarms" data-api-group>Alarms</h2>
@@ -1003,7 +1147,7 @@
         <h2 id="hub" data-api-group>Hub and logger</h2>
 
         <div class="entry" data-api-entry="Hub Hub the whole of a running logger  a global filter  a chain of steps every record goes through  a table of slots  and the identity and clock that the application handed in   there is no process wide hub  an application builds one and passes the  logger  values that write to it to the libraries it uses  a library that was handed none writes nothing  implements  desk  ">
-          <div class="sig"><span class="kind ty">type</span><span class="name">Hub</span><span class="rest">identity : Identity, profile : Profile, mut filter : Filter, chain : Array[&amp;Processor], slots : Array[Slot], layout : &amp;Layout, clock : () -&gt; Int64, mut seq : Int64, mut inside : Bool, mut writing : Int32, mut suppressed : Int64</span></div>
+          <div class="sig"><span class="kind ty">type</span><span class="name">Hub</span><span class="rest">identity : Identity, profile : Profile, mut filter : Filter, chain : Array[&amp;Processor], slots : Array[Slot], layout : &amp;Layout, clock : () -&gt; Int64, mut seq : Int64, mut span_seq : Int64, span_subs : Array[&amp;SpanSubscriber], mut inside : Bool, mut writing : Int32, mut suppressed : Int64</span></div>
           <p class="what">The whole of a running logger: a global filter, a chain of steps every record goes through, a table of slots, and the identity and clock that the application handed in.  There is no process-wide hub. An application builds one and passes the <code>Logger</code> values that write to it to the libraries it uses; a library that was handed none writes nothing. Implements <code>Desk</code>.</p>
         </div>
         <div class="entry" data-api-entry="Hub::add add registers a slot and answers the name it took   a second slot with the same name is refused  and so is the name      which would make an alarm tier ambiguous ">
@@ -1086,6 +1230,10 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Hub::status</span><span class="rest">(Self) -&gt; Array[Status]</span></div>
           <p class="what">How every slot stands.</p>
         </div>
+        <div class="entry" data-api-entry="Hub::subscribe_span subscribe_span registers a  spansubscriber  to receive span enter exit events ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Hub::subscribe_span</span><span class="rest">(Self, &amp;SpanSubscriber) -&gt; Unit</span></div>
+          <p class="what">Registers a <code>SpanSubscriber</code> to receive span enter/exit events.</p>
+        </div>
         <div class="entry" data-api-entry="Hub::suppressed suppressed records made while a sink was running  dropped so a sink that logs cannot feed itself ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Hub::suppressed</span><span class="rest">(Self) -&gt; Int64</span></div>
           <p class="what">Records made while a sink was running, dropped so a sink that logs cannot feed itself.</p>
@@ -1134,6 +1282,10 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::new</span><span class="rest">(Hub, String) -&gt; Self</span></div>
           <p class="what">A logger writing to <code>hub</code> under <code>target</code>.</p>
         </div>
+        <div class="entry" data-api-entry="Logger::span span creates a child  logger  and  span  inheriting this logger s trace and parent span ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::span</span><span class="rest">(Self, String, fields? : Array[(String, Value)], loc~ : SourceLoc) -&gt; (Self, Span)</span></div>
+          <p class="what">Creates a child <code>Logger</code> and <code>Span</code> inheriting this logger's trace and parent span.</p>
+        </div>
         <div class="entry" data-api-entry="Logger::target target the target it writes under ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::target</span><span class="rest">(Self) -&gt; String</span></div>
           <p class="what">The target it writes under.</p>
@@ -1158,6 +1310,14 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::with_fields</span><span class="rest">(Self, Array[(String, Value)]) -&gt; Self</span></div>
           <p class="what">The same logger with <code>fields</code> bound, updating any existing key.</p>
         </div>
+        <div class="entry" data-api-entry="Logger::with_span with_span executes  f  inside a lexical  span   guaranteeing closure and  duration_ns  recording via  defer  even if  f  raises ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::with_span</span><span class="rest">(Self, String, fields? : Array[(String, Value)], (Self) -&gt; R raise, loc~ : SourceLoc) -&gt; R raise</span></div>
+          <p class="what">Executes <code>f</code> inside a lexical <code>Span</code>, guaranteeing closure and <code>duration_ns</code> recording via <code>defer</code> even if <code>f</code> raises.</p>
+        </div>
+        <div class="entry" data-api-entry="Logger::with_trace with_trace binds w3c  tracectx  fields   trace_id    span_id    trace_flags   to a logger ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Logger::with_trace</span><span class="rest">(Self, TraceCtx) -&gt; Self</span></div>
+          <p class="what">Binds W3C <code>TraceCtx</code> fields (<code>trace_id</code>, <code>span_id</code>, <code>trace_flags</code>) to a logger.</p>
+        </div>
         <div class="entry" data-api-entry="Scene Scene how a record is shown  whose vocabulary the level is written in  whether a terminal takes colour  and who is writing ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Scene</span><span class="rest">profile : Profile, colour : Bool, identity : Identity</span></div>
           <p class="what">How a record is shown: whose vocabulary the level is written in, whether a terminal takes colour, and who is writing.</p>
@@ -1173,6 +1333,50 @@
         <div class="entry" data-api-entry="Scene::new new a plain scene  no colour  the default vocabulary  an identity that names nobody ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Scene::new</span><span class="rest">(identity? : Identity, profile? : Profile, colour? : Bool) -&gt; Self</span></div>
           <p class="what">A plain scene: no colour, the default vocabulary, an identity that names nobody.</p>
+        </div>
+        <div class="entry" data-api-entry="Span Span hierarchical execution span carrying timing  parent linkage  and fields ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">Span</span><span class="rest">name : String, span_id : String, parent_id : String?, trace_id : String?, fields : Array[(String, Value)], start_ns : Int64, mut end_ns : Int64, mut duration_ns : Int64</span></div>
+          <p class="what">Hierarchical execution span carrying timing, parent linkage, and fields.</p>
+        </div>
+        <div class="entry" data-api-entry="Span::close close closes this span at  end_ns   computing non negative  duration_ns  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Span::close</span><span class="rest">(Self, Int64) -&gt; Unit</span></div>
+          <p class="what">Closes this span at <code>end_ns</code>, computing non-negative <code>duration_ns</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="Span::new new creates a new open  span  anchored at  start_ns  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Span::new</span><span class="rest">(String, String, Int64, parent_id? : String, trace_id? : String, fields? : Array[(String, Value)]) -&gt; Self</span></div>
+          <p class="what">Creates a new open <code>Span</code> anchored at <code>start_ns</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="SpanSubscriber SpanSubscriber open hook interface for exporting span lifecycles to tracing backends ">
+          <div class="sig"><span class="kind ty">trait</span><span class="name">SpanSubscriber</span><span class="rest">fn on_enter(Self, Span) -&gt; Unit, fn on_exit(Self, Span) -&gt; Unit</span></div>
+          <p class="what">Open hook interface for exporting span lifecycles to tracing backends.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx TraceCtx w3c trace context identifier triple carried across service boundaries ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">TraceCtx</span><span class="rest">trace_id : String, span_id : String, trace_flags : Int32</span></div>
+          <p class="what">W3C Trace Context identifier triple carried across service boundaries.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::child child derives a child context sharing the same  trace_id  and  trace_flags  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::child</span><span class="rest">(Self, String) -&gt; Self raise Refused</span></div>
+          <p class="what">Derives a child context sharing the same <code>trace_id</code> and <code>trace_flags</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::is_valid is_valid whether this context has valid non zero ids and byte range flags ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::is_valid</span><span class="rest">(Self) -&gt; Bool</span></div>
+          <p class="what">Whether this context has valid non-zero IDs and byte-range flags.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::new new constructs a validated w3c  tracectx  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::new</span><span class="rest">(String, String, trace_flags? : Int32) -&gt; Self raise Refused</span></div>
+          <p class="what">Constructs a validated W3C <code>TraceCtx</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::parse_traceparent parse_traceparent parses a w3c  traceparent  header   00  trace_id   span_id   flags    ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::parse_traceparent</span><span class="rest">(StringView) -&gt; Self raise Refused</span></div>
+          <p class="what">Parses a W3C <code>traceparent</code> header (<code>00-&lt;trace_id&gt;-&lt;span_id&gt;-&lt;flags&gt;</code>).</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::sampled sampled whether the sampled bit   0x01   is set ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::sampled</span><span class="rest">(Self) -&gt; Bool</span></div>
+          <p class="what">Whether the sampled bit (<code>0x01</code>) is set.</p>
+        </div>
+        <div class="entry" data-api-entry="TraceCtx::to_traceparent to_traceparent formats this context as a w3c  traceparent  header value ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">TraceCtx::to_traceparent</span><span class="rest">(Self) -&gt; String</span></div>
+          <p class="what">Formats this context as a W3C <code>traceparent</code> header value.</p>
         </div>
 
         <h2 id="registry" data-api-group>Registry</h2>
@@ -1392,37 +1596,45 @@
         <h2 id="file" data-api-group>moonlog/file</h2>
         <p class="note">A file that rotates itself.</p>
 
-        <div class="entry" data-api-entry="File File a sink that appends each entry to a file  rotating it when it grows too large or too old   the file is opened on the first write  so a sink that cannot open its file is a failing slot rather than a failure at startup  the health machine puts the sink down  the alarm says why  and a probe retries   reopen  picks up a file that an outside tool moved away   segments are named   file   20261101t090000    or   gz  too when  compress  is on  and are pruned by  limits  after every cut  names are utc  so a directory listing reads as a history  implements  sink  ">
-          <div class="sig"><span class="kind ty">type</span><span class="name">File</span><span class="rest">path : String, append : Bool, perms : Int32, mkdir : Bool, rotation : Rotation, limits : Limits, compress : Bool, buffer : Int32, clock : () -&gt; Int64, mut handle : Int32?, mut written : Int64, mut opened : Int64, held : @buffer.Buffer</span></div>
-          <p class="what">A sink that appends each entry to a file, rotating it when it grows too large or too old.  The file is opened on the first write, so a sink that cannot open its file is a failing slot rather than a failure at startup: the health machine puts the sink down, the alarm says why, and a probe retries. <code>reopen</code> picks up a file that an outside tool moved away.  Segments are named <code>&lt;file&gt;.&lt;20261101T090000&gt;</code>, or <code>.gz</code> too when <code>compress</code> is on, and are pruned by <code>Limits</code> after every cut. Names are UTC, so a directory listing reads as a history. Implements <code>Sink</code>.</p>
+        <div class="entry" data-api-entry="ArchiveHook ArchiveHook open pluggable hook for compressing or archiving rotated log segments   built in  gziphook  uses   gzip  without pulling extra codecs into this package  callers may plug  zstd    lz4   or remote cold storage uploaders ">
+          <div class="sig"><span class="kind ty">trait</span><span class="name">ArchiveHook</span><span class="rest">fn ext(Self) -&gt; String, fn encode(Self, Bytes) -&gt; Result[Bytes, String]</span></div>
+          <p class="what">Open pluggable hook for compressing or archiving rotated log segments.  Built-in <code>GzipHook</code> uses <code>@gzip</code> without pulling extra codecs into this package; callers may plug <code>zstd</code>, <code>lz4</code>, or remote cold-storage uploaders.</p>
         </div>
-        <div class="entry" data-api-entry="File::close close writes what the buffer holds  then gives the file back to the system  a sink that is buffered should be closed  or its last lines are lost ">
+        <div class="entry" data-api-entry="File File a sink that appends each entry to a file  rotating it when it grows too large or too old   the file is opened on the first write  so a sink that cannot open its file is a failing slot rather than a failure at startup   reopen  picks up a file that an outside tool moved away  implements  sink  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">File</span><span class="rest">path : String, append : Bool, perms : Int32, mkdir : Bool, rotation : Rotation, limits : Limits, compress : Bool, mut archive : &amp;ArchiveHook?, buffer : Int32, clock : () -&gt; Int64, mut handle : Int32?, mut written : Int64, mut opened : Int64, held : @buffer.Buffer</span></div>
+          <p class="what">A sink that appends each entry to a file, rotating it when it grows too large or too old.  The file is opened on the first write, so a sink that cannot open its file is a failing slot rather than a failure at startup. <code>reopen</code> picks up a file that an outside tool moved away. Implements <code>Sink</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="File::archive archive installs a custom  archivehook  used when rotating segments ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">File::archive</span><span class="rest">(Self, &amp;ArchiveHook) -&gt; Self</span></div>
+          <p class="what">Installs a custom <code>ArchiveHook</code> used when rotating segments.</p>
+        </div>
+        <div class="entry" data-api-entry="File::close close writes what the buffer holds  then gives the file back to the system ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::close</span><span class="rest">(Self) -&gt; Unit</span></div>
-          <p class="what">Writes what the buffer holds, then gives the file back to the system. A sink that is buffered should be closed, or its last lines are lost.</p>
+          <p class="what">Writes what the buffer holds, then gives the file back to the system.</p>
         </div>
         <div class="entry" data-api-entry="File::flush flush writes what the buffer holds ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::flush</span><span class="rest">(Self) -&gt; Result[Unit, String]</span></div>
           <p class="what">Writes what the buffer holds.</p>
         </div>
-        <div class="entry" data-api-entry="File::new new a file sink on  path     append  keeps what is there  the default  and  false  starts the file empty   perms  is the mode a new file gets  in the usual octal form   mkdir  creates the parent directories   buffer  gathers that many bytes before writing  which trades a lost tail on a crash for fewer calls  0 writes every line as it arrives    clock  answers nanoseconds since the epoch  a file sink needs one for segment names and time based rotation  so it reads the system clock unless it is given another ">
-          <div class="sig"><span class="kind fn">fn</span><span class="name">File::new</span><span class="rest">(path~ : String, append? : Bool, perms? : Int32, mkdir? : Bool, rotation? : Rotation, limits? : Limits, compress? : Bool, buffer? : Int32, clock? : () -&gt; Int64) -&gt; Self</span></div>
-          <p class="what">A file sink on <code>path</code>.  <code>append</code> keeps what is there (the default) and <code>false</code> starts the file empty. <code>perms</code> is the mode a new file gets, in the usual octal form. <code>mkdir</code> creates the parent directories. <code>buffer</code> gathers that many bytes before writing, which trades a lost tail on a crash for fewer calls; 0 writes every line as it arrives.  <code>clock</code> answers nanoseconds since the epoch. A file sink needs one for segment names and time-based rotation, so it reads the system clock unless it is given another.</p>
+        <div class="entry" data-api-entry="File::new new a file sink on  path  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">File::new</span><span class="rest">(path~ : String, append? : Bool, perms? : Int32, mkdir? : Bool, rotation? : Rotation, limits? : Limits, compress? : Bool, archive? : &amp;ArchiveHook, buffer? : Int32, clock? : () -&gt; Int64) -&gt; Self</span></div>
+          <p class="what">A file sink on <code>path</code>.</p>
         </div>
         <div class="entry" data-api-entry="File::path path the file this sink writes ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::path</span><span class="rest">(Self) -&gt; String</span></div>
           <p class="what">The file this sink writes.</p>
         </div>
-        <div class="entry" data-api-entry="File::reopen reopen closes the file and opens it again  which is what an outside rotate wants  the old descriptor keeps writing to a file that was moved  this one writes to the path again ">
+        <div class="entry" data-api-entry="File::reopen reopen closes the file and opens it again  picking up an outside rotate ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::reopen</span><span class="rest">(Self) -&gt; Result[Unit, String]</span></div>
-          <p class="what">Closes the file and opens it again, which is what an outside rotate wants: the old descriptor keeps writing to a file that was moved, this one writes to the path again.</p>
+          <p class="what">Closes the file and opens it again, picking up an outside rotate.</p>
         </div>
-        <div class="entry" data-api-entry="File::rotate rotate cuts the file now  whether or not a limit was reached  the current file becomes a segment and a fresh one is started ">
+        <div class="entry" data-api-entry="File::rotate rotate cuts the file now  rotating the current file into a segment ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::rotate</span><span class="rest">(Self) -&gt; Result[Unit, String]</span></div>
-          <p class="what">Cuts the file now, whether or not a limit was reached: the current file becomes a segment and a fresh one is started.</p>
+          <p class="what">Cuts the file now, rotating the current file into a segment.</p>
         </div>
-        <div class="entry" data-api-entry="File::segments segments the segments of this file  oldest first   a segment is a file this sink cut and left behind  what a status page lists  and what  keep    max_age  and  max_total  count ">
+        <div class="entry" data-api-entry="File::segments segments the segments of this file  oldest first ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::segments</span><span class="rest">(Self) -&gt; Array[String]</span></div>
-          <p class="what">The segments of this file, oldest first.  A segment is a file this sink cut and left behind: what a status page lists, and what <code>keep</code>, <code>max_age</code> and <code>max_total</code> count.</p>
+          <p class="what">The segments of this file, oldest first.</p>
         </div>
         <div class="entry" data-api-entry="File::slot slot a slot around this sink ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">File::slot</span><span class="rest">(Self, name? : String) -&gt; @moonlog.Slot</span></div>
@@ -1447,6 +1659,22 @@
         <div class="entry" data-api-entry="FileOptions::resolve resolve resolve a base  fileoptions  against flat overrides using   moonknob  precedence ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">FileOptions::resolve</span><span class="rest">(config? : Self, append? : Bool, perms? : Int32, mkdir? : Bool, compress? : Bool, buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
           <p class="what">Resolve a base <code>FileOptions</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+        </div>
+        <div class="entry" data-api-entry="GzipHook GzipHook built in gzip segment archiver backed by  moonzip gzip   implements  archivehook  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">GzipHook</span><span class="rest"></span></div>
+          <p class="what">Built-in gzip segment archiver backed by <code>moonzip/gzip</code>. Implements <code>ArchiveHook</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="GzipHook::encode encode as a  archivehook   transforms raw segment bytes into archived bytes ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">GzipHook::encode</span><span class="rest">(Self, Bytes) -&gt; Result[Bytes, String]</span></div>
+          <p class="what">As a <code>ArchiveHook</code>: Transforms raw segment bytes into archived bytes.</p>
+        </div>
+        <div class="entry" data-api-entry="GzipHook::ext ext as a  archivehook   file suffix appended to the rotated segment name  for example    gz   or    zst    ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">GzipHook::ext</span><span class="rest">(Self) -&gt; String</span></div>
+          <p class="what">As a <code>ArchiveHook</code>: File suffix appended to the rotated segment name (for example <code>".gz"</code> or <code>".zst"</code>).</p>
+        </div>
+        <div class="entry" data-api-entry="GzipHook::new new creates a  gziphook  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">GzipHook::new</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Creates a <code>GzipHook</code>.</p>
         </div>
         <div class="entry" data-api-entry="Limits Limits what becomes of the files rotation leaves behind   all three are ceilings  zero keeps everything   max_age  and  max_total  are only applied to segments  never to the file being written ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Limits</span><span class="rest">keep : Int32, max_age : Int64, max_total : Int64</span></div>
@@ -1492,21 +1720,25 @@
         <h2 id="loki" data-api-group>moonlog/loki</h2>
         <p class="note">Entries pushed to Loki.</p>
 
-        <div class="entry" data-api-entry="Limits Limits how much a loki sink holds while it waits for its next push  and how much goes in one request    capacity  is a ceiling on entries waiting to be sent  when the queue is full the oldest goes  because a shipper that stops the program it logs for is worse than one that loses the start of an outage   timeout  is in seconds and applies to one request ">
+        <div class="entry" data-api-entry="Limits Limits how much a loki sink holds while it waits for its next push  and how much goes in one request ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Limits</span><span class="rest">capacity : Int32, batch : Int32, timeout : Int32</span></div>
-          <p class="what">How much a Loki sink holds while it waits for its next push, and how much goes in one request.  <code>capacity</code> is a ceiling on entries waiting to be sent; when the queue is full the oldest goes, because a shipper that stops the program it logs for is worse than one that loses the start of an outage. <code>timeout</code> is in seconds and applies to one request.</p>
+          <p class="what">How much a Loki sink holds while it waits for its next push, and how much goes in one request.</p>
         </div>
-        <div class="entry" data-api-entry="Limits::batch batch the same limits  pushng a different number of entries at a time ">
+        <div class="entry" data-api-entry="Limits::batch batch the same limits  pushing a different number of entries at a time ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Limits::batch</span><span class="rest">(Self, Int32) -&gt; Self</span></div>
-          <p class="what">The same limits, pushng a different number of entries at a time.</p>
+          <p class="what">The same limits, pushing a different number of entries at a time.</p>
         </div>
         <div class="entry" data-api-entry="Limits::capacity capacity the same limits  holding a different number of entries ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Limits::capacity</span><span class="rest">(Self, Int32) -&gt; Self</span></div>
           <p class="what">The same limits, holding a different number of entries.</p>
         </div>
-        <div class="entry" data-api-entry="Limits::new new eight thousand entries  which is a few seconds of a busy service  and a thousand of them   a second at a busy service   in one request  the numbers the shared specification gives a loki queue ">
+        <div class="entry" data-api-entry="Limits::new new eight thousand entries  a thousand per request  ten second timeout ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Limits::new</span><span class="rest">(capacity? : Int32, batch? : Int32, timeout? : Int32) -&gt; Self</span></div>
-          <p class="what">Eight thousand entries, which is a few seconds of a busy service, and a thousand of them — a second at a busy service — in one request. The numbers the shared specification gives a Loki queue.</p>
+          <p class="what">Eight thousand entries, a thousand per request, ten-second timeout.</p>
+        </div>
+        <div class="entry" data-api-entry="Limits::resolve resolve resolves base  limits  against flat overrides using   moonknob  precedence ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">Limits::resolve</span><span class="rest">(config? : Self, capacity? : Int32, batch? : Int32, timeout? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
+          <p class="what">Resolves base <code>Limits</code> against flat overrides using <code>@moonknob</code> precedence.</p>
         </div>
         <div class="entry" data-api-entry="Limits::timeout timeout the same limits  waiting a different number of seconds for an answer ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Limits::timeout</span><span class="rest">(Self, Int32) -&gt; Self</span></div>
@@ -1592,25 +1824,25 @@
           <div class="sig"><span class="kind ty">type</span><span class="name">Held</span><span class="rest"></span></div>
           <p class="what">One record waiting to be mailed.</p>
         </div>
-        <div class="entry" data-api-entry="Mail Mail a sink that mails the records a deployment cannot afford to lose   it is the mail handler a service already knows  a level of its own  a window in which a burst becomes one mail  and a ceiling on how many records one mail carries   write  only queues   a log call never waits for smtp   and  send  does the talking  from the application s own async loop  when the server is down the mail stays queued  and the slot s retries  health machine and alarm take over from there  implements  sink  ">
+        <div class="entry" data-api-entry="Mail Mail a sink that mails the records a deployment cannot afford to lose  implements  sink  ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Mail</span><span class="rest">host : String, port : Int32, security : Security, tls : @tls.Client?, auth : (String, String)?, from : String, to : Array[String], subject : String, level : @moonlog.Level, window : Int64, at_most : Int32, capacity : Int32, clock : () -&gt; Int64, held : Array[Held], mut sent : Int64, mut dropped : Int64, mut failures : Int64</span></div>
-          <p class="what">A sink that mails the records a deployment cannot afford to lose.  It is the mail handler a service already knows: a level of its own, a window in which a burst becomes one mail, and a ceiling on how many records one mail carries. <code>write</code> only queues — a log call never waits for SMTP — and <code>send</code> does the talking, from the application's own async loop. When the server is down the mail stays queued, and the slot's retries, health machine and alarm take over from there. Implements <code>Sink</code>.</p>
+          <p class="what">A sink that mails the records a deployment cannot afford to lose. Implements <code>Sink</code>.</p>
         </div>
         <div class="entry" data-api-entry="Mail::at_most at_most how many records one mail carries ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::at_most</span><span class="rest">(Self) -&gt; Int32</span></div>
           <p class="what">How many records one mail carries.</p>
         </div>
-        <div class="entry" data-api-entry="Mail::draft draft the mail the pending records would become  without sending it   what a check before a deployment prints  and what a test reads instead of standing up a server ">
+        <div class="entry" data-api-entry="Mail::draft draft the mail the pending records would become  without sending it ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::draft</span><span class="rest">(Self) -&gt; @moonmail.Message raise @moonmail.Refused</span></div>
-          <p class="what">The mail the pending records would become, without sending it.  What a check before a deployment prints, and what a test reads instead of standing up a server.</p>
+          <p class="what">The mail the pending records would become, without sending it.</p>
         </div>
         <div class="entry" data-api-entry="Mail::dropped dropped how many records were dropped because the queue was full ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::dropped</span><span class="rest">(Self) -&gt; Int64</span></div>
           <p class="what">How many records were dropped because the queue was full.</p>
         </div>
-        <div class="entry" data-api-entry="Mail::due due whether a batch is ready at  now   the oldest record has waited out the window  or there are enough of them to fill a mail ">
+        <div class="entry" data-api-entry="Mail::due due whether a batch is ready at  now  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::due</span><span class="rest">(Self, Int64) -&gt; Bool</span></div>
-          <p class="what">Whether a batch is ready at <code>now</code>: the oldest record has waited out the window, or there are enough of them to fill a mail.</p>
+          <p class="what">Whether a batch is ready at <code>now</code>.</p>
         </div>
         <div class="entry" data-api-entry="Mail::failures failures how many sends failed and left their records queued ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::failures</span><span class="rest">(Self) -&gt; Int64</span></div>
@@ -1628,9 +1860,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::level</span><span class="rest">(Self) -&gt; @moonlog.Level</span></div>
           <p class="what">The floor this sink mails at.</p>
         </div>
-        <div class="entry" data-api-entry="Mail::new new a sink mailing through  host     from  is the envelope sender and  to  the recipients  both as addresses   subject  is a template    count    a number     records    the number and the noun that goes with it     level   and   target   are filled in from the batch   level  is the floor this sink is interested in   it mails what a slot would already have let through  but a sink built beside a console slot gets the whole stream  and this is what keeps a queued warning out of the on call inbox    security  decides how the connection is protected   starttls  and  tls  need  tls   a client with its own trust store  because which roots to trust is the application s decision and not this sink s ">
+        <div class="entry" data-api-entry="Mail::new new a sink mailing through  host  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::new</span><span class="rest">(host~ : String, from~ : String, to~ : Array[String], port? : Int32, security? : Security, tls? : @tls.Client, auth? : (String, String), subject? : String, level? : @moonlog.Level, window? : Int64, at_most? : Int32, capacity? : Int32, clock? : () -&gt; Int64) -&gt; Self</span></div>
-          <p class="what">A sink mailing through <code>host</code>.  <code>from</code> is the envelope sender and <code>to</code> the recipients, both as addresses. <code>subject</code> is a template: <code>{count}</code> (a number), <code>{records}</code> (the number and the noun that goes with it), <code>{level}</code> and <code>{target}</code> are filled in from the batch. <code>level</code> is the floor this sink is interested in — it mails what a slot would already have let through, but a sink built beside a console slot gets the whole stream, and this is what keeps a queued warning out of the on-call inbox.  <code>security</code> decides how the connection is protected; <code>StartTls</code> and <code>Tls</code> need <code>tls</code>, a client with its own trust store, because which roots to trust is the application's decision and not this sink's.</p>
+          <p class="what">A sink mailing through <code>host</code>.</p>
         </div>
         <div class="entry" data-api-entry="Mail::pending pending how many records are waiting ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::pending</span><span class="rest">(Self) -&gt; Int32</span></div>
@@ -1660,6 +1892,18 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Mail::write</span><span class="rest">(Self, @moonlog.Entry) -&gt; Result[Unit, String]</span></div>
           <p class="what">Holds the record until the window closes or the queue is full.</p>
         </div>
+        <div class="entry" data-api-entry="MailOptions MailOptions declarative options for constructing a  mail  sink  resolved via   moonknob  ">
+          <div class="sig"><span class="kind ty">type</span><span class="name">MailOptions</span><span class="rest">subject : String, level : @moonlog.Level, window : Int64, at_most : Int32, capacity : Int32</span></div>
+          <p class="what">Declarative options for constructing a <code>Mail</code> sink, resolved via <code>@moonknob</code>.</p>
+        </div>
+        <div class="entry" data-api-entry="MailOptions::default default default mail sink options   error   60s window  1000 max per mail  ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">MailOptions::default</span><span class="rest">() -&gt; Self</span></div>
+          <p class="what">Default mail sink options (<code>error</code>, 60s window, 1000 max per mail).</p>
+        </div>
+        <div class="entry" data-api-entry="MailOptions::resolve resolve resolves a base  mailoptions  against flat overrides using   moonknob  precedence ">
+          <div class="sig"><span class="kind fn">fn</span><span class="name">MailOptions::resolve</span><span class="rest">(config? : Self, subject? : String, level? : @moonlog.Level, window? : Int64, at_most? : Int32, capacity? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</span></div>
+          <p class="what">Resolves a base <code>MailOptions</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+        </div>
         <div class="entry" data-api-entry="Security Security how the connection to the mail server is protected ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Security</span><span class="rest">Clear · StartTls · Tls</span></div>
           <p class="what">How the connection to the mail server is protected.</p>
@@ -1680,17 +1924,17 @@
         <h2 id="config" data-api-group>moonlog/config</h2>
         <p class="note">A document read, checked and written back.</p>
 
-        <div class="entry" data-api-entry="Alarm Alarm an alarm as a document writes it  which sinks to try  in which tiers  how often to remind  and what to do when every tier is spent ">
+        <div class="entry" data-api-entry="Alarm Alarm an alarm as a document writes it ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Alarm</span><span class="rest">tiers : Array[Array[String]], remind : Int64, fallback : @moonlog.Fallback</span></div>
-          <p class="what">An alarm as a document writes it: which sinks to try, in which tiers, how often to remind, and what to do when every tier is spent.</p>
+          <p class="what">An alarm as a document writes it.</p>
         </div>
         <div class="entry" data-api-entry="Alarm::tiers tiers the alarm as the hub wants it ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Alarm::tiers</span><span class="rest">(Self) -&gt; @moonlog.Tiers</span></div>
           <p class="what">The alarm as the hub wants it.</p>
         </div>
-        <div class="entry" data-api-entry="Config Config a logging configuration  read from a document and checked against the settings the shipped sinks read   reading a document does not build anything  it says what the deployment asked for  and the application   or  moonlog global    turns that into sinks  that split is what lets the same document be checked  dumped and reloaded without a file system in the way ">
+        <div class="entry" data-api-entry="Config Config a logging configuration  read from a document and checked against the settings the shipped sinks read ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Config</span><span class="rest">mut profile : @moonlog.Profile, mut filter : String, mut slots : Array[Slot], mut alarm : Alarm?, mut app : String, mut env : String, mut instance : String, mut levels : Array[@moonlog.Level], mut chain : Array[&amp;@moonlog.Processor], mut process : Array[@json.Json], mut alarms : Array[(String, Alarm)], mut watch : Int64?, mut filter_env : String?, mut kinds : Array[Kind], mut registry : @moonlog.Registry?</span></div>
-          <p class="what">A logging configuration, read from a document and checked against the settings the shipped sinks read.  Reading a document does not build anything: it says what the deployment asked for, and the application — or <code>moonlog/global</code> — turns that into sinks. That split is what lets the same document be checked, dumped and reloaded without a file system in the way.</p>
+          <p class="what">A logging configuration, read from a document and checked against the settings the shipped sinks read.</p>
         </div>
         <div class="entry" data-api-entry="Config::alarm alarm the alarm the document describes  if any ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::alarm</span><span class="rest">(Self) -&gt; Alarm?</span></div>
@@ -1712,9 +1956,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::chain</span><span class="rest">(Self) -&gt; Array[&amp;@moonlog.Processor]</span></div>
           <p class="what">The chain every record walks before a slot sees it.</p>
         </div>
-        <div class="entry" data-api-entry="Config::dump dump writes the configuration as a document  which is what  dump  is for  a deployment can be read back and checked without the file that produced it ">
+        <div class="entry" data-api-entry="Config::dump dump writes the configuration as a document in the chosen format ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::dump</span><span class="rest">(Self, format? : Format) -&gt; String</span></div>
-          <p class="what">Writes the configuration as a document, which is what <code>dump</code> is for: a deployment can be read back and checked without the file that produced it.</p>
+          <p class="what">Writes the configuration as a document in the chosen format.</p>
         </div>
         <div class="entry" data-api-entry="Config::env env the environment the deployment calls itself part of ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::env</span><span class="rest">(Self) -&gt; String</span></div>
@@ -1740,17 +1984,17 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::load</span><span class="rest">(path~ : String) -&gt; Self raise Refused</span></div>
           <p class="what">Reads a configuration file, taking the format from its extension.</p>
         </div>
-        <div class="entry" data-api-entry="Config::new new what a configuration with no document says  the default profile  the default filter  and nothing to write to ">
+        <div class="entry" data-api-entry="Config::new new empty configuration with default profile and filter ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::new</span><span class="rest">() -&gt; Self</span></div>
-          <p class="what">What a configuration with no document says: the default profile, the default filter, and nothing to write to.</p>
+          <p class="what">Empty configuration with default profile and filter.</p>
         </div>
-        <div class="entry" data-api-entry="Config::parse parse reads a document      name   in any string is replaced by the environment variable of that name  a name the environment does not have is refused  because a configuration that silently logs to an empty url is worse than one that will not start    kinds  are sinks of the program s own that the document may name beside the built in ones ">
+        <div class="entry" data-api-entry="Config::parse parse reads a configuration document in yaml  json  or toml format ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::parse</span><span class="rest">(StringView, format? : Format, lookup? : (String) -&gt; String?, kinds? : Array[Kind], registry? : @moonlog.Registry) -&gt; Self raise Refused</span></div>
-          <p class="what">Reads a document.  <code>${NAME}</code> in any string is replaced by the environment variable of that name; a name the environment does not have is refused, because a configuration that silently logs to an empty URL is worse than one that will not start.  <code>kinds</code> are sinks of the program's own that the document may name beside the built-in ones.</p>
+          <p class="what">Reads a configuration document in YAML, JSON, or TOML format.</p>
         </div>
-        <div class="entry" data-api-entry="Config::process process the chain s steps as the document wrote them  which is what  dump  writes back ">
+        <div class="entry" data-api-entry="Config::process process the chain s steps as the document wrote them ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::process</span><span class="rest">(Self) -&gt; Array[@json.Json]</span></div>
-          <p class="what">The chain's steps as the document wrote them, which is what <code>dump</code> writes back.</p>
+          <p class="what">The chain's steps as the document wrote them.</p>
         </div>
         <div class="entry" data-api-entry="Config::profile profile the profile the document asks for ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::profile</span><span class="rest">(Self) -&gt; @moonlog.Profile</span></div>
@@ -1784,13 +2028,13 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::watch</span><span class="rest">(path~ : String, format? : Format, lookup? : (String) -&gt; String?) -&gt; Watcher raise Refused</span></div>
           <p class="what">Starts watching <code>path</code>.</p>
         </div>
-        <div class="entry" data-api-entry="Config::watch_span watch_span how often the document asks for its file to be checked  in nanoseconds   named  watch_span  because  config  watch  is the watcher this package hands back for a file ">
+        <div class="entry" data-api-entry="Config::watch_span watch_span how often the document asks for its file to be checked  in nanoseconds ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::watch_span</span><span class="rest">(Self) -&gt; Int64?</span></div>
-          <p class="what">How often the document asks for its file to be checked, in nanoseconds.  Named <code>watch_span</code> because <code>Config::watch</code> is the watcher this package hands back for a file.</p>
+          <p class="what">How often the document asks for its file to be checked, in nanoseconds.</p>
         </div>
-        <div class="entry" data-api-entry="Config::with_registry with_registry attaches a component registry to this configuration for  global    custom builders ">
+        <div class="entry" data-api-entry="Config::with_registry with_registry attaches a component registry to this configuration for custom builders ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Config::with_registry</span><span class="rest">(Self, @moonlog.Registry) -&gt; Self</span></div>
-          <p class="what">Attaches a component registry to this configuration for <code>global</code> / custom builders.</p>
+          <p class="what">Attaches a component registry to this configuration for custom builders.</p>
         </div>
         <div class="entry" data-api-entry="Format Format the three shapes a configuration file is written in  all three read into the same tree  so the same document means the same configuration whichever one it is written in ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Format</span><span class="rest">Yaml · Json · Toml</span></div>
@@ -1840,9 +2084,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">Refused::to_text</span><span class="rest">(Self) -&gt; String</span></div>
           <p class="what">A refusal with the key path it happened at.</p>
         </div>
-        <div class="entry" data-api-entry="Slot Slot one sink as the document describes it    settings  holds the keys that belong to the kind   text    flag    size  and the rest read them back with the shape the parser already checked ">
+        <div class="entry" data-api-entry="Slot Slot one sink as the document describes it ">
           <div class="sig"><span class="kind ty">type</span><span class="name">Slot</span><span class="rest">name : String, kind : String, mut filter : String?, layout : String?, colour : Bool?, retries : Int32?, probe : Int64?, queue : Queue?, mut chain : Array[&amp;@moonlog.Processor], mut process : Array[@json.Json], mut on_fail : String?, mut alarm_only : Bool, settings : Map[String, @json.Json]</span></div>
-          <p class="what">One sink as the document describes it.  <code>settings</code> holds the keys that belong to the kind; <code>text</code>, <code>flag</code>, <code>size</code> and the rest read them back with the shape the parser already checked.</p>
+          <p class="what">One sink as the document describes it.</p>
         </div>
         <div class="entry" data-api-entry="Slot::count count a setting as a whole number ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">Slot::count</span><span class="rest">(Self, String) -&gt; Int32?</span></div>
@@ -1908,9 +2152,9 @@
           <div class="sig"><span class="kind fn">fn</span><span class="name">parse_span</span><span class="rest">(String, StringView) -&gt; Int64 raise Refused</span></div>
           <p class="what">How many nanoseconds a span names: <code>200ms</code>, <code>5s</code>, <code>1m30s</code>, <code>2h</code>.  A span always says its unit — a bare number is refused, because a configuration that means seconds in one program and nanoseconds in another is a configuration that is wrong silently.</p>
         </div>
-        <div class="entry" data-api-entry="remind_default remind_default one second  the reminder an alarm gets when the document does not say ">
+        <div class="entry" data-api-entry="remind_default remind_default default reminder interval  15 minutes  ">
           <div class="sig"><span class="kind fn">let</span><span class="name">remind_default</span><span class="rest">Int64</span></div>
-          <p class="what">One second, the reminder an alarm gets when the document does not say.</p>
+          <p class="what">Default reminder interval (15 minutes).</p>
         </div>
         <div class="entry" data-api-entry="slot_options slot_options converts a slot s kind specific settings into an option map for  registry  ">
           <div class="sig"><span class="kind fn">fn</span><span class="name">slot_options</span><span class="rest">(Slot) -&gt; Map[String, @moonlog.Value]</span></div>
@@ -1982,7 +2226,7 @@
 
     <footer>
       <div class="wrap">
-        <span>moonlog 0.7.1 · Apache-2.0</span>
+        <span>moonlog 0.8.0 · Apache-2.0</span>
         <span class="sep"></span>
         <a href="https://github.com/moonbitstack/moonlog">github.com/moonbitstack/moonlog</a>
         <a href="https://github.com/moonbitstack/moonlog/issues">issues</a>

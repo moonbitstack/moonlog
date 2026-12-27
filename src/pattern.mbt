@@ -231,25 +231,6 @@ fn read_fit(spec : StringView, at : Int32) -> Fit raise Refused {
 }
 
 ///|
-fn digits_prefix(text : StringView) -> Int32 {
-  let chars = text.to_array()
-  let mut n = 0
-  while n < chars.length() && chars[n] >= '0' && chars[n] <= '9' {
-    n = n + 1
-  }
-  n
-}
-
-///|
-fn parse_number(text : StringView) -> Int32 {
-  let mut n = 0
-  for c in text {
-    n = n * 10 + (c.to_int() - 48)
-  }
-  n
-}
-
-///|
 /// The text it was parsed from.
 pub fn Pattern::source(self : Pattern) -> String {
   self.source
@@ -279,52 +260,6 @@ fn Pattern::render_line(
         }
       }
     }
-  }
-  out.to_string()
-}
-
-///|
-/// Truncates to the maximum, then pads to the width.
-fn fit(text : String, fit : Fit) -> String {
-  let mut word = text
-  match fit.max {
-    Some(max) => {
-      let chars = word.to_array()
-      if chars.length() > max {
-        word = chars_to_string(chars[0:max])
-      }
-    }
-    None => ()
-  }
-  match fit.align {
-    Some((mark, width)) => pad(word, width, mark)
-    None => word
-  }
-}
-
-///|
-/// Pads `text` to `width` characters; `^` leaves the extra space on the right.
-fn pad(text : StringView, width : Int32, mark : Char) -> String {
-  let length = text.char_length()
-  if length >= width {
-    return text.to_owned()
-  }
-  let gap = width - length
-  if mark == '>' {
-    spaces(gap) + text.to_owned()
-  } else if mark == '^' {
-    let left = gap / 2
-    spaces(left) + text.to_owned() + spaces(gap - left)
-  } else {
-    text.to_owned() + spaces(gap)
-  }
-}
-
-///|
-fn spaces(n : Int32) -> String {
-  let out = StringBuilder()
-  for _ in 0..<n {
-    out.write_char(' ')
   }
   out.to_string()
 }

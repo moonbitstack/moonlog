@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonlog",
+  "moonbitstack/moonknob",
   "moonbitstack/moonmail",
   "moonbitstack/moonmail/net",
   "moonbitstack/moonmail/sasl",
@@ -21,9 +22,11 @@ warnings = "-29"
 options(
   targets: {
     "mail.mbt": [ "native", "wasm" ],
+    "render.mbt": [ "native", "wasm" ],
     "letter.mbt": [ "native", "wasm" ],
     "mail_wbtest.mbt": [ "native", "wasm" ],
     "stopped_wbtest.mbt": [ "native", "wasm" ],
+    "options_test.mbt": [ "native", "wasm" ],
   },
 )
 

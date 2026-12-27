@@ -3,6 +3,7 @@ package "moonbitstack/moonlog/loki"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonlog",
 }
 
@@ -19,6 +20,8 @@ pub(all) struct Limits {
 pub fn Limits::batch(Self, Int32) -> Self
 pub fn Limits::capacity(Self, Int32) -> Self
 pub fn Limits::new(capacity? : Int32, batch? : Int32, timeout? : Int32) -> Self
+#callsite(autofill(loc))
+pub fn Limits::resolve(config? : Self, capacity? : Int32, batch? : Int32, timeout? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Limits::timeout(Self, Int32) -> Self
 
 pub struct Loki {

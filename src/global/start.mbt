@@ -278,33 +278,6 @@ pub fn start(
 }
 
 ///|
-/// Registers a slot, turning the hub's refusal into one a document reader can
-/// act on: the document is where the name came from.
-fn add(hub : @moonlog.Hub, slot : @moonlog.Slot) -> Unit raise @config.Refused {
-  try {
-    let _ = hub.add(slot)
-  } catch {
-    error =>
-      raise @config.Refused::Refused(
-        at="slots",
-        got=error.to_text(),
-        want="a name no other slot has",
-      )
-  }
-}
-
-///|
-/// The name this program goes by, for the `app` field: the environment's
-/// `MOONLOG_APP`, else the executable's own name is not available here, so a
-/// plain `app`.
-fn app_name() -> String {
-  match @env.get_env_var("MOONLOG_APP") {
-    Some(name) => if name == "" { "app" } else { name }
-    None => "app"
-  }
-}
-
-///|
 /// The hub, starting a zero-config one first if nothing has asked yet.
 fn ensure() -> @moonlog.Hub {
   match state.val {

@@ -2,124 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// What a full queue does with a record that arrives.
-#derive(Eq, Debug)
-pub(all) enum Full {
-  Drop
-  Block
-}
-
-///|
-pub extend Full with Eq::{equal, not_equal}
-
-///|
-pub extend Full with Debug::{to_repr}
-
-///|
-/// A buffer in front of a sink, written in batches.
-///
-/// Without a runtime to hand, the buffer is drained by the hub: when it holds
-/// `batch` records, when `wait` has passed since the first one, or at `flush`.
-/// That is the policy a background task would follow, with the clock still in
-/// the caller's hands.
-pub(all) struct Queue {
-  size : Int32
-  batch : Int32
-  wait : Int64
-  full : Full
-}
-
-///|
-/// How many records a queue writes at once when nothing says otherwise.
-///
-/// Chosen here rather than taken from a case file: a thousand lines is one
-/// sensible write, and a queue that is told otherwise says so.
-pub let batch_default : Int32 = 1000
-
-///|
-/// One second: how long a queue waits for its batch to fill.
-///
-/// Chosen here: long enough to gather a burst, short enough that a quiet
-/// service still sees its last line promptly.
-pub let wait_default : Int64 = 1_000_000_000L
-
-///|
-/// Five seconds: the first wait before a failed sink is probed again.
-///
-/// The interval the health cases are written with, so a slot built with the
-/// defaults is the slot those cases describe.
-pub let probe_default : Int64 = 5_000_000_000L
-
-///|
-/// Holds `size` records, written `batch_default` at a time or `wait_default`
-/// after the first.
-pub fn Queue::new(size~ : Int32) -> Queue {
-  { size, batch: batch_default, wait: wait_default, full: Drop, }
-}
-
-///|
-/// The same queue, written `batch` records at a time.
-pub fn Queue::batch(self : Queue, batch : Int32) -> Queue {
-  { size: self.size, batch, wait: self.wait, full: self.full, }
-}
-
-///|
-/// The same queue, flushed at most `wait` nanoseconds after its first record.
-pub fn Queue::wait(self : Queue, wait : Int64) -> Queue {
-  { size: self.size, batch: self.batch, wait, full: self.full, }
-}
-
-///|
-/// The same queue, with `full` deciding what an arriving record meets when it
-/// is full.
-pub fn Queue::full(self : Queue, full : Full) -> Queue {
-  { size: self.size, batch: self.batch, wait: self.wait, full, }
-}
-
-///|
-/// What a slot does when its sink fails.
-pub(all) enum OnFail {
-  Panic
-  Ignore
-  Alarm(&Alarm)
-}
-
-///|
-/// What went wrong on the way to a sink, and whether the failure is one the
-/// alarm policy has been told about.
-pub(all) struct Fault {
-  error : String
-  phase : Phase?
-}
-
-///|
-/// What a delivery did: the failure it met, if any, and the phase an alarm is
-/// owed, if any. A recovery is a phase too, which is why this is not a `Result`.
-pub(all) struct Report {
-  fault : Fault?
-  phase : Phase?
-}
-
-///|
-/// A slot's state, for a status page.
-pub(all) struct Status {
-  name : String
-  kind : String
-  health : Health
-  skipped : Int64
-  dropped : Int64
-  suppressed : Int64
-  since : Int64
-  error : String?
-}
-
-///|
 /// One sink with the settings around it: name, filter, processors, layout,
 /// colour, queue, retries, health and the policy for failure.
-///
-/// A slot is a value an application builds and hands to a hub. Nothing about it
-/// is process-wide, so two hubs can hold two slots writing the same file in two
-/// formats and neither knows about the other.
 pub struct Slot {
   name : String
   mut kind : String
@@ -169,7 +53,6 @@ pub fn Slot::new(sink : &Sink, name~ : String) -> Slot {
 }
 
 ///|
-/// The pattern this library writes when a slot is given no layout.
 fn default_layout() -> Pattern {
   Pattern::parse(Profile::Serlog.pattern()) catch {
     _ => panic()
@@ -177,16 +60,13 @@ fn default_layout() -> Pattern {
 }
 
 ///|
-/// Names the kind of sink this is, for a status page: `memory`, `file`, `loki`,
-/// or whatever a sink of your own calls itself. `custom` until it is said.
+/// Names the kind of sink this is, for a status page.
 pub fn Slot::kind(self : Slot, kind : String) -> Slot {
   self.kind = kind
   self
 }
 
 ///|
-/// Counts one record this slot's own code made while writing, which was dropped
-/// to keep a sink from feeding itself.
 fn Slot::note_suppressed(self : Slot) -> Unit {
   self.suppressed = self.suppressed + 1L
 }
@@ -220,7 +100,6 @@ pub fn Slot::layout(self : Slot, layout : &Layout) -> Slot {
 }
 
 ///|
-/// What happens when the sink fails.
 fn Slot::policy(self : Slot) -> OnFail {
   self.on_fail
 }
@@ -275,7 +154,6 @@ pub fn Slot::name(self : Slot) -> String {
 }
 
 ///|
-/// The layout the hub's profile chose, when the slot was given none.
 fn Slot::adopt(self : Slot, layout : &Layout) -> Unit {
   if !self.layout_given {
     self.layout = layout
@@ -304,13 +182,11 @@ pub fn Slot::failed_since(self : Slot) -> Int64 {
 }
 
 ///|
-/// Whether the slot is resting at `now`, so an alarm leaves it out.
 fn Slot::resting(self : Slot, now : Int64) -> Bool {
   self.breaker.resting(now)
 }
 
 ///|
-/// Whether records at this level and target reach the sink at all.
 fn Slot::wants(
   self : Slot,
   level : Level,
@@ -324,20 +200,16 @@ fn Slot::wants(
 }
 
 ///|
-/// Runs the slot's steps over `record`, or `None` when one drops it.
 fn Slot::refine(self : Slot, record : Record, env : Env) -> Record? {
   run_chain(self.chain, record, env)
 }
 
 ///|
-/// The line this slot would write for `record`.
 fn Slot::line(self : Slot, record : Record, scene : Scene) -> String {
   self.layout.render(record, scene.coloured(self.colour))
 }
 
 ///|
-/// Takes a record the slot wants: straight to the sink when it runs direct, or
-/// into the queue.
 fn Slot::send(
   self : Slot,
   record : Record,
@@ -376,8 +248,6 @@ fn Slot::send(
 }
 
 ///|
-/// Writes what the queue holds. A batch that fails is kept and tried again at
-/// the next probe; nothing is lost because a sink had a bad second.
 fn Slot::flush(self : Slot, scene : Scene, now : Int64) -> Report {
   if self.buffered.length() == 0 {
     return { fault: None, phase: None, }
@@ -425,8 +295,6 @@ fn Slot::flush(self : Slot, scene : Scene, now : Int64) -> Report {
 }
 
 ///|
-/// Writes `record` to the sink now, whatever the queue holds, and drives the
-/// health machine from what the sink says.
 fn Slot::deliver(
   self : Slot,
   record : Record,
@@ -455,11 +323,6 @@ fn Slot::deliver(
 }
 
 ///|
-/// How many more times a failed write is tried.
-///
-/// Three behind a queue, none when the sink writes directly — a write that has
-/// nowhere to wait should not hold the caller — unless the slot was told
-/// otherwise.
 fn Slot::retry_limit(self : Slot) -> Int32 {
   if self.retries_given {
     self.retries
@@ -488,8 +351,6 @@ fn Slot::attempt(self : Slot, entry : Entry) -> Result[Unit, String] {
 }
 
 ///|
-/// The reminder interval of an alarm, in nanoseconds; a slot without one never
-/// reminds.
 fn remind_of(on_fail : OnFail) -> Int64 {
   match on_fail {
     Alarm(alarm) => alarm.remind()
@@ -498,7 +359,6 @@ fn remind_of(on_fail : OnFail) -> Int64 {
 }
 
 ///|
-/// How a failure under this policy is told.
 fn tell_of(on_fail : OnFail) -> Tell {
   match on_fail {
     Alarm(_) => Report
@@ -507,7 +367,6 @@ fn tell_of(on_fail : OnFail) -> Tell {
 }
 
 ///|
-/// Runs a chain; `None` when a step dropped the record.
 fn run_chain(chain : Array[&Processor], record : Record, env : Env) -> Record? {
   let mut current = record
   for step in chain {

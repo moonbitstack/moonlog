@@ -18,6 +18,8 @@ pub struct Hub {
   layout : &Layout
   clock : () -> Int64
   mut seq : Int64
+  mut span_seq : Int64
+  span_subs : Array[&SpanSubscriber]
   mut inside : Bool
   mut writing : Int32
   mut suppressed : Int64
@@ -48,6 +50,8 @@ pub fn Hub::new(
     layout: profile_layout(profile),
     clock,
     seq: 0L,
+    span_seq: 1L,
+    span_subs: [],
     inside: false,
     writing: -1,
     suppressed: 0L,

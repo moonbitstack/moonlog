@@ -336,3 +336,27 @@ fn slot_of(
   }
   slot
 }
+
+///|
+/// Registers a slot, turning the hub's refusal into one a document reader can
+/// act on.
+fn add(hub : @moonlog.Hub, slot : @moonlog.Slot) -> Unit raise @config.Refused {
+  try {
+    let _ = hub.add(slot)
+  } catch {
+    error =>
+      raise @config.Refused::Refused(
+        at="slots",
+        got=error.to_text(),
+        want="a name no other slot has",
+      )
+  }
+}
+
+///|
+fn app_name() -> String {
+  match @env.get_env_var("MOONLOG_APP") {
+    Some(name) => if name == "" { "app" } else { name }
+    None => "app"
+  }
+}

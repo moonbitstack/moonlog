@@ -4,7 +4,15 @@ package "moonbitstack/moonlog/laws"
 // Values
 pub fn law_batch_window_positive(Int32, Int32) -> Bool
 
+pub fn law_breaker_backoff_bounded(Int64, Int64) -> Int64
+
 pub fn law_level_order_transitive(Int32, Int32, Int32) -> Bool
+
+pub fn law_limit_bucket_bounded(Int64, Int64, Int64) -> Int64
+
+pub fn law_queue_size_bounded(Int32, Int32) -> Bool
+
+pub fn law_trace_id_nonzero(Int64, Int64, Int64) -> Bool
 
 // Errors
 

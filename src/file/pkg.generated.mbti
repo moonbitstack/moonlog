@@ -22,6 +22,7 @@ pub struct File {
   rotation : Rotation
   limits : Limits
   compress : Bool
+  mut archive : &ArchiveHook?
   buffer : Int32
   clock : () -> Int64
   mut handle : Int32?
@@ -29,9 +30,10 @@ pub struct File {
   mut opened : Int64
   held : @buffer.Buffer
 }
+pub fn File::archive(Self, &ArchiveHook) -> Self
 pub fn File::close(Self) -> Unit
 pub fn File::flush(Self) -> Result[Unit, String]
-pub fn File::new(path~ : String, append? : Bool, perms? : Int32, mkdir? : Bool, rotation? : Rotation, limits? : Limits, compress? : Bool, buffer? : Int32, clock? : () -> Int64) -> Self
+pub fn File::new(path~ : String, append? : Bool, perms? : Int32, mkdir? : Bool, rotation? : Rotation, limits? : Limits, compress? : Bool, archive? : &ArchiveHook, buffer? : Int32, clock? : () -> Int64) -> Self
 pub fn File::path(Self) -> String
 pub fn File::reopen(Self) -> Result[Unit, String]
 pub fn File::rotate(Self) -> Result[Unit, String]
@@ -51,6 +53,13 @@ pub(all) struct FileOptions {
 pub fn FileOptions::default() -> Self
 #callsite(autofill(loc))
 pub fn FileOptions::resolve(config? : Self, append? : Bool, perms? : Int32, mkdir? : Bool, compress? : Bool, buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
+pub struct GzipHook {
+}
+pub fn GzipHook::encode(Self, Bytes) -> Result[Bytes, String]
+pub fn GzipHook::ext(Self) -> String
+pub fn GzipHook::new() -> Self
+pub impl ArchiveHook for GzipHook
 
 pub(all) struct Limits {
   keep : Int32
@@ -73,3 +82,7 @@ pub fn Rotation::size(Self, Int64) -> Self
 // Type aliases
 
 // Traits
+pub(open) trait ArchiveHook {
+  fn ext(Self) -> String
+  fn encode(Self, Bytes) -> Result[Bytes, String]
+}

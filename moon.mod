@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog"
 
-version = "0.7.1"
+version = "0.8.0"
 
 source = "src"
 
@@ -29,6 +29,18 @@ keywords = [
   "slog",
   "tracing",
   "zap",
+  "pino",
+  "bunyan",
+  "structlog",
+  "logstash",
+  "ecs",
+  "gelf",
+  "opentelemetry",
+  "w3c-trace-context",
+  "tail-sampling",
+  "redaction",
+  "syslog",
+  "uart",
 ]
 
 description = "Structured logging for MoonBit."
@@ -40,9 +52,9 @@ import {
   "moonbitstack/moonfetch@0.5.0",
   "moonbitstack/moonyaml@0.3.2",
   "moonbitstack/moontoml@0.4.0",
-  "moonbitstack/moonknob@0.4.0",
+  "moonbitstack/moonknob@0.5.0",
   "moonbitstack/moonjson@0.7.0",
   "moonbitstack/moonbase@0.8.0",
   "moonbitstack/moontls@0.12.1",
-  "moonbitstack/moondate@0.4.0",
+  "moonbitstack/moondate@0.5.0",
 }
