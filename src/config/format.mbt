@@ -56,7 +56,7 @@ pub fn Format::read(
 ) -> Json raise Refused {
   let tree = try {
     match self {
-      Json => @moonjson.loads(text, @moonjson.strict)
+      Json => @moonjson.loads(text, flavor=@moonjson.strict)
       Yaml =>
         @moonyaml.loads(text, flavor=@moonyaml.strict, schema=@moonyaml.core)
       Toml => @moontoml.loads(text, flavor=@moontoml.strict)
