@@ -1,6 +1,6 @@
 name = "moonbitstack/moonlog"
 
-version = "0.8.1"
+version = "0.8.2"
 
 source = "src"
 
@@ -47,14 +47,14 @@ description = "Structured logging for MoonBit."
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonzip@0.9.0",
-  "moonbitstack/moonmail@0.5.0",
-  "moonbitstack/moonfetch@0.6.0",
-  "moonbitstack/moonyaml@0.4.0",
-  "moonbitstack/moontoml@0.5.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonzip@0.9.1",
+  "moonbitstack/moonmail@0.5.1",
+  "moonbitstack/moonfetch@0.6.1",
+  "moonbitstack/moonyaml@0.4.1",
+  "moonbitstack/moontoml@0.5.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonjson@0.8.1",
   "moonbitstack/moonbase@0.9.0",
-  "moonbitstack/moontls@0.13.0",
-  "moonbitstack/moondate@0.6.0",
+  "moonbitstack/moontls@0.13.1",
+  "moonbitstack/moondate@0.6.1",
 }
